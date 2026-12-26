@@ -26,7 +26,7 @@ As skills carregam direto da pasta, com prefixo: `/playbook:nome-da-skill`.
 | Passo a passo de uma tarefa | `skills/` |
 | Só existe em um projeto | `CLAUDE.md` daquele projeto |
 
-Modelos prontos em `templates/`: `CLAUDE.projeto.md` e `pull-request.md`.
+Modelos prontos em `templates/`: `CLAUDE.projeto.md`, `pull-request.md` e `workflows/eas-build-submit.yml`.
 
 Só entra regra que o Claude errou ou que já foi explicada duas vezes. Nunca segredo, token ou dado de cliente.
 

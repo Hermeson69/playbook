@@ -1,0 +1,80 @@
+# Build no EAS e envio para TestFlight (iOS) e teste interno do Google Play (Android).
+#
+# Segredos do repositório:
+#   EXPO_TOKEN                   iOS e Android
+#   APPLE_APP_SPECIFIC_PASSWORD  iOS, se não houver chave da App Store Connect no EAS
+#
+# Antes do primeiro uso:
+#   1. Rode `eas build` uma vez no terminal para cada plataforma.
+#   2. Android: `eas credentials --platform android` e envie a chave da Service Account do Google.
+#   3. eas.json:
+#      "cli":    { "appVersionSource": "remote" }
+#      "build":  { "production": { "autoIncrement": true } }
+#      "submit": { "production": {
+#        "ios":     { "ascAppId": "<id>", "appleId": "<email>" },
+#        "android": { "track": "internal", "releaseStatus": "completed" }
+#      } }
+#      App ainda em rascunho no Play Console: use "releaseStatus": "draft".
+name: EAS Build & Submit
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plataforma
+        type: choice
+        options: [all, ios, android]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test -- --ci
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON((inputs.platform == 'ios' && '["ios"]') || (inputs.platform == 'android' && '["android"]') || '["ios","android"]') }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build e envio (${{ matrix.platform }})
+        run: eas build --platform "$PLATFORM" --profile production --non-interactive --auto-submit --no-wait
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          EXPO_APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.platform == 'ios' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
