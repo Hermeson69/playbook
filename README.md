@@ -17,6 +17,8 @@ Edite sempre os arquivos na pasta do repo, não pelos symlinks.
 
 As skills carregam direto da pasta, com prefixo: `/playbook:nome-da-skill`.
 
+Depois de corrigir o Claude numa conversa, rode `/playbook:aprender`: ele propõe as regras novas e só grava as que você aprovar.
+
 ## Onde cada conteúdo entra
 
 | Conteúdo | Lugar |
