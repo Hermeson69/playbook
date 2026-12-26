@@ -1,0 +1,48 @@
+name: Monthly review
+
+on:
+  schedule:
+    - cron: "0 12 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monthly-review
+  cancel-in-progress: false
+
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Abrir a issue de revisão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Revisão do playbook: $(date +%Y-%m)"
+          if gh issue list --state all --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "A issue deste mês já existe."
+            exit 0
+          fi
+          {
+            echo "- [ ] Apagar regra que não ajudou em nada desde a última revisão"
+            echo "- [ ] Juntar regras repetidas ou que se contradizem"
+            echo "- [ ] Apagar regra que o linter ou o formatador já cobre"
+            echo "- [ ] Conferir se as regras de biblioteca ainda batem com a versão atual"
+            echo "- [ ] Rodar \`/playbook:aprender\` nos projetos ativos do mês"
+            echo
+            echo "| Arquivo | Linhas | Última mudança |"
+            echo "|---|---|---|"
+            for file in global/CLAUDE.md global/rules/*.md skills/*/SKILL.md; do
+              echo "| \`$file\` | $(wc -l < "$file") | $(git log -1 --format=%as -- "$file") |"
+            done
+            echo
+            echo "O \`global/CLAUDE.md\` tem limite de 50 linhas."
+          } > body.md
+          gh issue create --title "$title" --body-file body.md

@@ -1,0 +1,26 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: python3 -m pip install --user --break-system-packages pyyaml==6.0.2
+      - run: ./scripts/check.sh
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - run: claude plugin validate .
