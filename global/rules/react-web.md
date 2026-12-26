@@ -9,7 +9,7 @@ Só vale em projeto web. Se o `package.json` tiver `expo` ou `react-native`, ign
 
 ## Estrutura
 - Tela em `src/modules/<nome>/pages`, com as partes dela em `src/modules/<nome>/components`. Só vai para `src/shared` o que duas telas usam.
-- Textos, links e listas fixas ficam em `src/shared/data`, não no JSX.
+- Textos e listas da página ficam no `data.ts` do módulo; os usados em mais de uma página, em `src/shared/data`. Nada de texto fixo no JSX.
 
 ## React
 - `useEffect` só para sincronizar com algo externo. Valor que dá para calcular no render não vira estado.
