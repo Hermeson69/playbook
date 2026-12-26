@@ -85,13 +85,22 @@ O que vale em toda conversa, como estilo de resposta, commits e pull requests, f
 ## Como funciona
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#768390", "textColor": "#ffffff", "edgeLabelBackground": "#1f2937"}}}%%
 flowchart LR
-  A[Você corrige o Claude] --> B["/playbook:aprender"]
-  B --> C{Você aprova?}
-  C -- sim --> D[Regra no playbook]
-  C -- não --> E[Descartada]
-  D --> F[Vale em todos os projetos]
+  A["Você corrige o Claude"] --> B["/playbook:aprender"]
+  B --> C{"Você aprova?"}
+  C -->|sim| D["Regra no playbook"]
+  C -->|não| E["Descartada"]
+  D --> F["Vale em todos os projetos"]
   F --> A
+
+  classDef step fill:#1f2937,stroke:#768390,color:#ffffff
+  classDef main fill:#9a3412,stroke:#768390,color:#ffffff
+  classDef good fill:#166534,stroke:#768390,color:#ffffff
+  class A,C,E step
+  class B main
+  class D,F good
+  linkStyle default stroke:#768390,stroke-width:2px
 ```
 
 | Conteúdo | Lugar | Quando carrega |
