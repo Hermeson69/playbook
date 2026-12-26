@@ -4,14 +4,16 @@ Minhas regras e skills para o Claude Code, usadas em todos os projetos.
 
 ## Instalar
 
-O repo precisa ficar em `~/.claude/skills/playbook`.
+O repo pode ficar em qualquer pasta. O `install.sh` liga ele ao Claude Code:
 
 ```bash
-git clone <url-do-repo> ~/.claude/skills/playbook
-~/.claude/skills/playbook/install.sh
+git clone <url-do-repo> ~/Projetos/rules
+~/Projetos/rules/install.sh
 ```
 
-O `install.sh` importa o `global/CLAUDE.md` no `~/.claude/CLAUDE.md` e cria o symlink `~/.claude/rules`. Pode rodar mais de uma vez. No Windows, symlink exige admin ou modo desenvolvedor.
+Ele cria os symlinks `~/.claude/skills/playbook` e `~/.claude/rules` e importa o `global/CLAUDE.md` no `~/.claude/CLAUDE.md`. Pode rodar mais de uma vez e para se houver conflito. No Windows, symlink exige admin ou modo desenvolvedor.
+
+Edite sempre os arquivos na pasta do repo, não pelos symlinks.
 
 As skills carregam direto da pasta, com prefixo: `/playbook:nome-da-skill`.
 
@@ -31,5 +33,5 @@ Só entra regra que o Claude errou ou que já foi explicada duas vezes. Nunca se
 ## Desinstalar
 
 1. Apague a linha `@~/.claude/skills/playbook/global/CLAUDE.md` do `~/.claude/CLAUDE.md`.
-2. Remova o symlink: `rm ~/.claude/rules`.
-3. Apague a pasta `~/.claude/skills/playbook`.
+2. Remova os symlinks: `rm ~/.claude/rules ~/.claude/skills/playbook`.
+3. Apague a pasta do repo, se quiser.

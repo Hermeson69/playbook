@@ -3,6 +3,7 @@
 set -euo pipefail
 
 CLAUDE_DIR="$HOME/.claude"
+REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 PLAYBOOK="$CLAUDE_DIR/skills/playbook"
 CLAUDE_MD="$CLAUDE_DIR/CLAUDE.md"
 IMPORT_LINE='@~/.claude/skills/playbook/global/CLAUDE.md'
@@ -13,9 +14,12 @@ changed=()
 unchanged=()
 
 # Confere tudo antes de alterar qualquer coisa.
-if [[ ! -f "$PLAYBOOK/global/CLAUDE.md" || ! -d "$RULES_TARGET" ]]; then
-  echo "ERRO: o repo precisa estar em $PLAYBOOK" >&2
-  exit 1
+if [[ -e "$PLAYBOOK" || -L "$PLAYBOOK" ]]; then
+  if [[ "$(readlink -f "$PLAYBOOK")" != "$REPO" ]]; then
+    echo "ERRO: $PLAYBOOK já existe e não aponta para $REPO." >&2
+    echo "Nada foi alterado. Resolva o conflito e rode de novo." >&2
+    exit 1
+  fi
 fi
 
 if [[ -e "$RULES_LINK" || -L "$RULES_LINK" ]]; then
@@ -24,6 +28,14 @@ if [[ -e "$RULES_LINK" || -L "$RULES_LINK" ]]; then
     echo "Nada foi alterado. Resolva o conflito e rode de novo." >&2
     exit 1
   fi
+fi
+
+if [[ -e "$PLAYBOOK" ]]; then
+  unchanged+=("playbook em $PLAYBOOK")
+else
+  mkdir -p "$CLAUDE_DIR/skills"
+  ln -s "$REPO" "$PLAYBOOK"
+  changed+=("symlink $PLAYBOOK -> $REPO")
 fi
 
 if [[ -f "$CLAUDE_MD" ]] && grep -qxF -- "$IMPORT_LINE" "$CLAUDE_MD"; then
