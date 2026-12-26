@@ -1,39 +1,135 @@
+<div align="center">
+
 # playbook
 
-Minhas regras e skills para o Claude Code, usadas em todos os projetos.
+**Explique uma vez. O Claude Code lembra em todos os projetos.**
+
+Regras que carregam sozinhas pelo tipo de arquivo, skills que criam telas e endpoints na sua arquitetura e um comando que transforma correção em regra.
+
+[![Validate](https://github.com/Hermeson69/rules/actions/workflows/validate.yml/badge.svg)](https://github.com/Hermeson69/rules/actions/workflows/validate.yml)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
+![Markdown](https://img.shields.io/badge/100%25-markdown-1f6feb)
+
+[Instalar](#instalar) · [Skills](#skills) · [Regras](#regras) · [Como funciona](#como-funciona) · [Personalizar](#personalizar)
+
+</div>
+
+---
+
+## O problema
+
+Você corrige o Claude num projeto. No projeto seguinte, ele erra igual. O `CLAUDE.md` vira um texto enorme, copiado de repo em repo, que ocupa contexto até quando você só quer mudar um botão.
+
+## A solução
+
+- **Uma fonte só.** Corrija aqui e vale em todos os projetos.
+- **Contexto leve.** A regra de Drizzle só entra quando você abre um arquivo de banco. A de Docker, só no `Dockerfile`.
+- **Aprende com você.** `/playbook:aprender` lê suas correções, propõe a regra e só grava o que você aprovar.
+- **O projeto manda.** O que o código já usa vence o playbook.
+- **Só markdown.** Dá para ler, editar e versionar tudo.
 
 ## Instalar
 
-O repo pode ficar em qualquer pasta. O `install.sh` liga ele ao Claude Code:
-
 ```bash
-git clone <url-do-repo> ~/Projetos/rules
+git clone https://github.com/Hermeson69/rules.git ~/Projetos/rules
 ~/Projetos/rules/install.sh
 ```
 
-Ele cria os symlinks `~/.claude/skills/playbook` e `~/.claude/rules` e importa o `global/CLAUDE.md` no `~/.claude/CLAUDE.md`. Pode rodar mais de uma vez e para se houver conflito. No Windows, symlink exige admin ou modo desenvolvedor.
+Abra uma sessão nova do Claude Code e pronto. Para conferir, digite `/memory`: o `global/CLAUDE.md` aparece na lista.
 
-Edite sempre os arquivos na pasta do repo, não pelos symlinks.
+O instalador cria dois symlinks e acrescenta uma linha ao seu `~/.claude/CLAUDE.md`. Pode rodar mais de uma vez e, se houver conflito, ele para sem mudar nada. No Windows, symlink exige admin ou modo desenvolvedor.
 
-As skills carregam direto da pasta, com prefixo: `/playbook:nome-da-skill`.
+## Skills
 
-Depois de corrigir o Claude numa conversa, rode `/playbook:aprender`: ele propõe as regras novas e só grava as que você aprovar.
+Peça do seu jeito. Não precisa citar o nome da skill.
 
-## Onde cada conteúdo entra
+| Skill | Você diz | Você recebe |
+|---|---|---|
+| **`expo-screen`** | "cria a tela de notificações" | Rota, tela, estilos, textos, estados de carregando, erro e vazio, e o teste |
+| **`web-page`** | "quero uma página /contato" | Rota, seções em componentes, estados do formulário e o link no site |
+| **`api-endpoint`** | "preciso de um CRUD de pedidos" | Módulo em camadas no Express ou FastAPI, validação, erros, paginação e documentação |
+| **`drizzle-migration`** | "renomeia a coluna phone" | Schema e usos atualizados, com aviso antes de qualquer passo que apague dados |
+| **`aprender`** | `/playbook:aprender` | Lista de regras novas para você aprovar, sem repetir as que já existem |
 
-| Conteúdo | Lugar |
+### O que muda na prática
+
+Mesmo pedido e mesmo projeto, com as regras ativas, sem e com a skill. Uma execução de cada:
+
+| Pedido | Sem a skill | Com a skill |
+|---|---|---|
+| Tela mobile | Sem estado de erro e sem teste da tela nova | Erro com "Tentar novamente" e teste dos estados |
+| Página web | Textos soltos no JSX e nenhum link para a página | Textos no `data.ts` e link no rodapé |
+| Módulo FastAPI | Migration escrita à mão | Migration deixada para o Alembic, com o comando a rodar |
+
+## Regras
+
+Cada arquivo entra no contexto só quando o Claude abre um arquivo que combina.
+
+| Regra | Carrega em |
 |---|---|
-| Vale em toda conversa | `global/CLAUDE.md` (até 50 linhas) |
-| Vale para um tipo de arquivo | `global/rules/` com `paths` |
-| Passo a passo de uma tarefa | `skills/` |
-| Só existe em um projeto | `CLAUDE.md` daquele projeto |
+| `typescript` | `.ts` e `.tsx` |
+| `react-native` | Rotas, features e estilos de app Expo |
+| `react-web` | Páginas e componentes React, com Tailwind e acessibilidade |
+| `animation` | Componentes web e hooks com GSAP, Lenis ou Three.js |
+| `express` | Rotas, controllers, services e schemas |
+| `drizzle` | Schema, repositories e migrations |
+| `python` | `.py` |
+| `fastapi` | Módulos da API e migrations |
+| `docker` | `Dockerfile` e compose |
+| `github-actions` | Workflows e `eas.json`, com build de iOS e Android |
 
-Modelos prontos em `templates/`: `CLAUDE.projeto.md`, `pull-request.md` e `workflows/eas-build-submit.yml`.
+O que vale em toda conversa, como estilo de resposta, commits e pull requests, fica no `global/CLAUDE.md`, com no máximo 50 linhas.
 
-Só entra regra que o Claude errou ou que já foi explicada duas vezes. Nunca segredo, token ou dado de cliente.
+**Modelos prontos** em `templates/`: [pull request](templates/pull-request.md), [`CLAUDE.md` de projeto](templates/CLAUDE.projeto.md) e [workflow do EAS para iOS e Android](templates/workflows/eas-build-submit.yml).
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  A[Você corrige o Claude] --> B["/playbook:aprender"]
+  B --> C{Você aprova?}
+  C -- sim --> D[Regra no playbook]
+  C -- não --> E[Descartada]
+  D --> F[Vale em todos os projetos]
+  F --> A
+```
+
+| Conteúdo | Lugar | Quando carrega |
+|---|---|---|
+| Vale em toda conversa | `global/CLAUDE.md` | Sempre |
+| Vale para um tipo de arquivo | `global/rules/` | Ao abrir um arquivo do `paths` |
+| Passo a passo de uma tarefa | `skills/` | Quando o pedido combina |
+| Só existe em um projeto | `CLAUDE.md` do projeto | Naquele projeto |
+
+## Personalizar
+
+Estas regras refletem o meu jeito de trabalhar. Para usar o seu, faça um fork e troque `global/CLAUDE.md` e `global/rules/`.
+
+Só entra regra que o Claude errou ou que você já explicou duas vezes. Nunca segredo, token ou dado de cliente.
+
+```bash
+./scripts/check.sh           # frontmatter, limites, caminhos e instalador
+claude plugin validate .     # formato do plugin
+```
+
+O `check.sh` precisa de Python 3 com PyYAML. O CI roda os dois a cada push e, todo dia 1º, abre uma issue de revisão para apagar regra velha e juntar as repetidas.
+
+## Perguntas
+
+**Vai pesar no meu contexto?**
+O `global/CLAUDE.md` e as descrições das skills entram sempre. As regras e o corpo das skills, só quando servem.
+
+**E se contradisser o meu projeto?**
+As regras dizem que o que o projeto já usa vence. Se notar um conflito, corrija a regra aqui.
+
+**Por que não instalar por marketplace?**
+Um plugin não carrega `CLAUDE.md` nem `rules/`. O `install.sh` liga as três partes.
+
+**Como atualizo?**
+`git pull` na pasta do repo. Os symlinks já apontam para ela.
 
 ## Desinstalar
 
 1. Apague a linha `@~/.claude/skills/playbook/global/CLAUDE.md` do `~/.claude/CLAUDE.md`.
-2. Remova os symlinks: `rm ~/.claude/rules ~/.claude/skills/playbook`.
+2. Rode `rm ~/.claude/rules ~/.claude/skills/playbook`. São só symlinks.
 3. Apague a pasta do repo, se quiser.
