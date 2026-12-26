@@ -4,7 +4,8 @@
 # Stack padrão
 - Web: React, TypeScript. Animação e 3D: GSAP, Three.js.
 - Mobile: React Native, Expo.
-- Backend: Node.js, Drizzle ORM, PostgreSQL, Docker.
+- Backend: Node.js, Express, Drizzle ORM, PostgreSQL, Docker.
+- Python: FastAPI, SQLAlchemy async, Alembic, uv.
 - O que o projeto já usa vence esta lista.
 
 # Documentação
