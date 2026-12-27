@@ -92,13 +92,14 @@ Cada arquivo entra no contexto só quando o Claude abre um arquivo que combina.
 | `pwa` | Stack PWA (React + Vite, routers, storage tipado, tokens e Service Worker) |
 | `flutter` | Apps Flutter (`.dart`, `pubspec.yaml` e locales com `AppLocalizations`) |
 | `animation` | Componentes web e hooks com GSAP, Lenis ou Three.js |
-| `express` | Rotas, controllers, services, schemas e layout de referência Express 5 |
+| `express` | API Express 5: tipagem, camadas, contrato HTTP, tempo, erros, async e logs |
 | `drizzle` | Schema, repositories e migrations |
 | `python` | `.py` (tipagem, docstrings, estrutura, tempo, erros, async e logs) |
 | `fastapi` | Camadas, DI, contrato HTTP, SQLAlchemy sem `relationship()` e seção opcional do `tempest-fastapi-sdk` |
 | `backend-patterns` | Transações, outbox, webhooks, fluxos financeiros, storage, filas e Web Push + SSE |
 | `backend-security` | Auth, escopo 404, guards, LGPD, auditoria e logs sem PII |
 | `backend-testing` | Suíte pytest, docstring `Cenário`/`Esperado`, test doubles e invariantes estruturais |
+| `frontend-testing` | Testes React e React Native: o que testar, buscas, mocks e armadilhas |
 | `django` | CBVs, OO e `querysets.py` como repository em projetos Django/DRF |
 | `packages-and-docs` | Pacotes publicados, `make publish`/`docs-deploy`, smoke `python -I` e README de SDK |
 | `dependencies` | Depender vs implementar, leitura da fonte de libs base, pins e issues em SDKs próprios |
