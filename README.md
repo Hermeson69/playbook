@@ -165,7 +165,7 @@ O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global
 
 ### Passar para outro agente
 
-A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git, com as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
+A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git. Antes, lê sozinha o `agora.md` e o que mudou no git desde que ele foi salvo, e leva as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
 
 ### Usar o ai-memory no lugar da nossa memória
 
