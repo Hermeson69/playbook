@@ -7,6 +7,10 @@ paths:
 # GitHub Actions e EAS
 O que o projeto já usa vence estas regras. Modelo de build iOS + Android: `~/.claude/skills/playbook/templates/workflows/eas-build-submit.yml`.
 
+## Política de uso e custo
+- Em repositórios onde o uso de Actions é restrito por custo, prefira release, publicação e deploy de docs locais pelo `Makefile` (`make publish`, `make docs-deploy`).
+- Exceção comum: GitHub Pages em repositório público servindo a branch `gh-pages` via `pages-build-deployment`, com build feito localmente e actions restritas às oficiais do GitHub.
+
 ## Todo workflow
 - `permissions` mínimo (`contents: read`) e `timeout-minutes` em cada job.
 - `concurrency` por branch. Em teste, cancele o anterior; em build de loja, não.
