@@ -18,6 +18,7 @@
 - Idioma: o do histórico do repo. Repo novo: inglês.
 - Mudança grande: corpo em lista com `-`, um item por mudança.
 - Issue relacionada: `Refs #123` no fim.
+- Sem `Co-Authored-By` nem "Generated with Claude Code" em commit ou PR, salvo se eu pedir.
 
 # Pull requests
 - Antes de abrir um PR, leia `~/.claude/skills/playbook/templates/pull-request.md` e siga o modelo.
