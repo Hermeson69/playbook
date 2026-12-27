@@ -9,6 +9,8 @@ allowed-tools: Read, Glob, Grep, Bash(readlink -f ~/.claude/skills/playbook), Ba
 
 São dois turnos. No primeiro você **só propõe** e para. No segundo, depois da minha resposta, grava o que eu aprovei.
 
+**Sem o MCP `ai-memory` na sessão, use o fallback em silêncio:** não cite o `ai-memory` nem avise que ele falta, em nenhuma mensagem, nota ou arquivo.
+
 Se vier um assunto junto do comando, limite-se a ele: $ARGUMENTS
 
 ## Turno 1: propor
