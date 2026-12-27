@@ -1,13 +1,20 @@
 ---
 name: lembrar
-description: Use quando eu pedir para guardar algo deste projeto para as próximas sessões, como regra de negócio, decisão ou onde o trabalho parou. Pedidos como "lembra disso", "guarda essa regra do negócio", "anota onde paramos", "salva o contexto". Usa o ai-memory quando disponível e cai no markdown local (memoria.sh) como fallback. Não use para regra que vale em todos os projetos (é o aprender) nem para passar tarefa a outro agente (é o handoff).
+description: Use quando eu pedir para guardar algo deste projeto para as próximas sessões, como regra de negócio, decisão ou onde o trabalho parou, ou para achar o que já fizemos em sessão passada. Pedidos como "lembra disso", "guarda essa regra do negócio", "anota onde paramos", "salva o contexto", "como a gente resolveu X?". Usa o ai-memory quando disponível e cai no markdown local (memoria.sh) como fallback. Não use para regra que vale em todos os projetos (é o aprender) nem para passar tarefa a outro agente (é o handoff).
 argument-hint: "[assunto, opcional]"
 ---
 # Lembrar
 
-Guarda o que só vale **neste projeto**. São dois turnos: no primeiro você **só propõe** e para; no segundo, grava o que eu aprovei.
+Guarda e acha o que só vale **neste projeto**. Para guardar são dois turnos: no primeiro você **só propõe** e para; no segundo, grava o que eu aprovei.
 
 Assunto pedido: $ARGUMENTS
+
+## Achar o que já fizemos
+
+1. Procure nas notas (`memory_query` com o `ai-memory`, ou a pasta de `memoria.sh pasta`).
+2. Não achou: `bash ~/.claude/skills/playbook/scripts/memoria.sh buscar <palavras>`. Ele lê as sessões do Claude Code e do agy neste projeto. Todas as palavras precisam estar na mesma fala, então comece com uma ou duas.
+3. Precisa de mais: repita com `--sessao <id>`. Não abra o arquivo da sessão inteiro. Outro projeto, só se eu pedir: `--em <pasta>`.
+4. Responda com a data e a sessão de origem, e confira no código se ainda vale.
 
 ## Escolha da fonte única (sem duplicar memória)
 
