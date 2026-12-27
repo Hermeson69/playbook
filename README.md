@@ -194,7 +194,42 @@ ai-memory setup --agent claude-code --agent antigravity-cli
 ai-memory project init             # em cada projeto que quiser capturar
 ```
 
-Para remover: `ai-memory uninstall --apply`.
+</details>
+
+<details>
+<summary><b>Remover o ai-memory</b></summary>
+
+1. **Veja o que vai sair.** Sem `--apply`, nada muda:
+
+   ```bash
+   ai-memory uninstall
+   ```
+
+2. **Guarde o que quiser manter.** A wiki é Markdown comum:
+
+   ```bash
+   cp -r ~/.local/share/ai-memory/wiki ~/ai-memory-wiki
+   ```
+
+3. **Desligue dos agentes.** Tira os hooks, a entrada MCP, as skills `ai-memory-*` e o serviço. O resto da configuração fica:
+
+   ```bash
+   ai-memory uninstall --apply
+   ```
+
+4. **Apague os dados e o programa.** Não tem volta, e só vale para a instalação pelo `install.sh` dele no Linux:
+
+   ```bash
+   rm -r ~/.local/share/ai-memory ~/.local/lib/ai-memory
+   rm ~/.local/bin/ai-memory
+   ```
+
+5. **Tire o marcador** `.ai-memory.toml` da raiz de cada projeto que você marcou.
+6. **Reinicie os agentes** e confira: `systemctl --user status ai-memory` não deve achar o serviço, e `claude mcp list` não deve listar o `ai-memory`.
+
+Para só parar por um tempo, sem remover: `systemctl --user disable --now ai-memory`. Para voltar: `systemctl --user enable --now ai-memory`.
+
+Sem ele, `lembrar` e `handoff` voltam a usar as notas locais e o `.handoff/handoff.md`. As notas gravadas no ai-memory não são copiadas para lá.
 
 </details>
 
@@ -206,22 +241,29 @@ flowchart LR
   A["Você explica"] -->|vale em todos| C["aprender"]
   A -->|só neste projeto| D["lembrar"]
   C -->|você aprova| G["Regra"]
-  D -->|você aprova| H["Nota"]
+  D -->|você aprova| H["Nota do projeto"]
   G --> I["Claude Code"]
   H --> I
   H --> J["Outros agentes"]
   I <-->|handoff| J
+  I -->|trabalho feito| E["ensinar"]
+  E -->|vale virar regra| C
+  I -.->|sessões| M["ai-memory (opcional)"]
+  J -.->|sessões| M
+  M -.->|pistas| C
 
   classDef step fill:#1f2937,stroke:#768390,color:#ffffff
   classDef main fill:#9a3412,stroke:#768390,color:#ffffff
   classDef good fill:#166534,stroke:#768390,color:#ffffff
+  classDef opt fill:#1e3a8a,stroke:#768390,color:#ffffff,stroke-dasharray:4 3
   class A step
-  class C,D main
+  class C,D,E main
   class G,H,I,J good
+  class M opt
   linkStyle default stroke:#768390,stroke-width:2px,color:#ffffff
 ```
 
-O que você não aprova é descartado. As regras carregam no Claude Code; as notas do projeto, em qualquer agente que você ligar.
+O que você não aprova é descartado. A `ensinar` mostra onde o trabalho fugiu das regras. A linha tracejada só existe com o ai-memory instalado: ele guarda as sessões, e a nota do `lembrar` passa a ficar nele. As regras carregam no Claude Code; as notas do projeto, em qualquer agente que você ligar.
 
 | Conteúdo | Lugar | Quando carrega |
 |---|---|---|
