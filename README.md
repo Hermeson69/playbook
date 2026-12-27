@@ -13,9 +13,9 @@ Regras que carregam sozinhas pelo tipo de arquivo, skills que criam telas e endp
 
 [![Validate](https://github.com/Hermeson69/playbook/actions/workflows/validate.yml/badge.svg)](https://github.com/Hermeson69/playbook/actions/workflows/validate.yml)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
-![Markdown](https://img.shields.io/badge/100%25-markdown-1f6feb)
+![Markdown](https://img.shields.io/badge/feito%20em-markdown-1f6feb)
 
-[Instalar](#instalar) · [Skills](#skills) · [Regras](#regras) · [Memória](#memória-entre-agentes) · [Como funciona](#como-funciona) · [Personalizar](#personalizar)
+[Instalar](#instalar) · [Skills](#skills) · [Regras](#regras) · [Memória](#memória) · [Como funciona](#como-funciona) · [Personalizar](#personalizar)
 
 </div>
 
@@ -31,7 +31,8 @@ Você corrige o Claude num projeto. No projeto seguinte, ele erra igual. O `CLAU
 - **Contexto leve.** A regra de Drizzle só entra quando você abre um arquivo de banco. A de Docker, só no `Dockerfile`.
 - **Aprende com você.** `/playbook:aprender` lê suas correções, propõe a regra e só grava o que você aprovar.
 - **O projeto manda.** O que o código já usa vence o playbook.
-- **Só markdown.** Dá para ler, editar e versionar tudo.
+- **Lembra do projeto.** Regras do negócio, decisões e onde você parou voltam sozinhas na próxima sessão.
+- **Markdown e scripts curtos.** Dá para ler, editar e versionar tudo.
 
 ## Instalar
 
@@ -54,6 +55,7 @@ Peça do seu jeito. Não precisa citar o nome da skill.
 | **`web-page`** | "quero uma página /contato" | Rota, seções em componentes, estados do formulário e o link no site |
 | **`api-endpoint`** | "preciso de um CRUD de pedidos" | Módulo em camadas no Express ou FastAPI, validação, erros, paginação e documentação |
 | **`drizzle-migration`** | "renomeia a coluna phone" | Schema e usos atualizados, com aviso antes de qualquer passo que apague dados |
+| **`lembrar`** | "guarda essa regra do negócio" | Nota do projeto para você aprovar, que volta nas próximas sessões |
 | **`handoff`** | "passa isso pro agy" | Um `.handoff/handoff.md` com estado, decisões e próximos passos, o prompt para colar e a revisão na volta |
 | **`aprender`** | `/playbook:aprender` | Lista de regras novas para você aprovar, sem repetir as que já existem |
 
@@ -88,9 +90,36 @@ O que vale em toda conversa, como estilo de resposta, commits e pull requests, f
 
 **Modelos prontos** em `templates/`: [pull request](templates/pull-request.md), [`CLAUDE.md` de projeto](templates/CLAUDE.projeto.md) e [workflow do EAS para iOS e Android](templates/workflows/eas-build-submit.yml).
 
-## Memória entre agentes
+## Memória
 
-O playbook guarda **regras**. Para o **estado do trabalho**, a skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta. Sem serviço nem captura automática.
+As regras valem em todos os projetos. A memória guarda o que só vale em **um**:
+
+| Nota | Guarda |
+|---|---|
+| `negocio.md` | Regras do domínio, termos e exceções |
+| `decisoes.md` | O que foi decidido e por quê |
+| `agora.md` | Onde o trabalho parou e o próximo passo |
+
+- **Gravar:** `/playbook:lembrar` propõe e só grava o que você aprovar. Nada é capturado escondido.
+- **Ler:** ao abrir a sessão, um hook entrega o `agora.md` e só os títulos das outras notas. O Claude abre a nota quando a tarefa pede.
+- **Onde fica:** em `~/.playbook-memoria/<projeto>/`, com git local e sem remoto. Nunca neste repo.
+
+### Usar em outros agentes
+
+As notas são as mesmas para todos. O Claude Code já vem ligado; para os outros, rode uma vez:
+
+```bash
+~/.claude/skills/playbook/scripts/memoria.sh ligar agy       # ou codex, copilot, gemini, opencode
+~/.claude/skills/playbook/scripts/memoria.sh ligar <arquivo> # qualquer agente com arquivo de instruções e terminal
+```
+
+O comando acrescenta um trecho marcado ao arquivo de instruções do agente, sem mexer no resto. `desligar` tira. No Claude, um hook entrega a memória; nos outros, o agente é instruído a buscá-la e pode pedir permissão para rodar o script.
+
+O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global próprio.
+
+### Passar para outro agente
+
+A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git, com as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
 
 ### Opcional: ai-memory
 
@@ -145,7 +174,8 @@ flowchart LR
 | Vale para um tipo de arquivo | `global/rules/` | Ao abrir um arquivo do `paths` |
 | Passo a passo de uma tarefa | `skills/` | Quando o pedido combina |
 | Só existe em um projeto | `CLAUDE.md` do projeto | Naquele projeto |
-| Estado do trabalho em andamento | `.handoff/handoff.md` do projeto | Ao passar ou retomar |
+| Memória de um projeto | `~/.playbook-memoria/` | Ao abrir a sessão |
+| Tarefa passada a outro agente | `.handoff/handoff.md` do projeto | Ao passar ou retomar |
 
 ## Personalizar
 
@@ -179,3 +209,5 @@ Um plugin não carrega `CLAUDE.md` nem `rules/`. O `install.sh` liga as três pa
 1. Apague a linha `@~/.claude/skills/playbook/global/CLAUDE.md` do `~/.claude/CLAUDE.md`.
 2. Rode `rm ~/.claude/rules ~/.claude/skills/playbook`. São só symlinks.
 3. Apague a pasta do repo, se quiser.
+4. Se ligou outros agentes, rode antes `scripts/memoria.sh desligar <agente>` para cada um.
+5. As notas continuam em `~/.playbook-memoria`. Apague só se não precisar mais delas.
