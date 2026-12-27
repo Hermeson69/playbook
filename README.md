@@ -1,12 +1,17 @@
 <div align="center">
 
-# playbook
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="doc/img/playbook-logo-branco.svg">
+    <img alt="playbook" src="doc/img/playbook-logo-preto.svg" width="360">
+  </picture>
+</h1>
 
 **Explique uma vez. O Claude Code lembra em todos os projetos.**
 
 Regras que carregam sozinhas pelo tipo de arquivo, skills que criam telas e endpoints na sua arquitetura e um comando que transforma correção em regra.
 
-[![Validate](https://github.com/Hermeson69/rules/actions/workflows/validate.yml/badge.svg)](https://github.com/Hermeson69/rules/actions/workflows/validate.yml)
+[![Validate](https://github.com/Hermeson69/playbook/actions/workflows/validate.yml/badge.svg)](https://github.com/Hermeson69/playbook/actions/workflows/validate.yml)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
 ![Markdown](https://img.shields.io/badge/100%25-markdown-1f6feb)
 
@@ -31,8 +36,8 @@ Você corrige o Claude num projeto. No projeto seguinte, ele erra igual. O `CLAU
 ## Instalar
 
 ```bash
-git clone https://github.com/Hermeson69/rules.git ~/Projetos/rules
-~/Projetos/rules/install.sh
+git clone https://github.com/Hermeson69/playbook.git ~/Projetos/playbook
+~/Projetos/playbook/install.sh
 ```
 
 Abra uma sessão nova do Claude Code e pronto. Para conferir, digite `/memory`: o `global/CLAUDE.md` aparece na lista.
