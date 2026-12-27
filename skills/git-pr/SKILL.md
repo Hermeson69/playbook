@@ -1,6 +1,6 @@
 ---
 name: git-pr
-description: Use antes de abrir ou editar PR, escrever título ou body de PR, comentar, ler ou fechar issue no GitHub. Traz o template global de PR em PT-BR, a keyword de fechamento em inglês e o workaround REST para o erro de Projects classic no gh pr edit / gh issue view|close.
+description: Use antes de abrir ou editar PR, escrever título ou body de PR, comentar, ler ou fechar issue no GitHub, e depois do merge, para limpar as branches. Traz o template global de PR em PT-BR, a keyword de fechamento em inglês e o workaround REST para o erro de Projects classic no gh pr edit / gh issue view|close.
 ---
 
 # PR, issue e workarounds do `gh`
@@ -26,6 +26,27 @@ Use a keyword inglesa em linha própria mantendo o resto do body em PT-BR:
 ```markdown
 Closes #123
 ```
+
+## Depois do merge
+
+Só faça merge quando o usuário pedir. Com o PR mergeado, limpe na mesma hora, nesta ordem:
+
+1. Confirme: `gh api /repos/<owner>/<repo>/pulls/<num> --jq .merged` devolve `true`.
+2. PR empilhado em cima dessa branch: mude a base dele **antes** de apagar, senão ele pode ser fechado.
+   ```bash
+   gh pr list --base <branch> --json number,title
+   gh api -X PATCH /repos/<owner>/<repo>/pulls/<num-do-empilhado> -f base=<base>
+   ```
+3. Apague no GitHub, pelo nome exato: `gh api -X DELETE /repos/<owner>/<repo>/git/refs/heads/<branch>`.
+4. Atualize e apague a local:
+   ```bash
+   git switch <base> && git pull --ff-only && git fetch --prune
+   git worktree remove <dir>   # se a branch tinha worktree
+   git branch -d <branch>
+   ```
+   Se o `-d` recusar (squash ou rebase), confira que a branch não tem commit fora do PR antes de usar `-D`.
+
+Numa pilha, faça merge de baixo para cima e repita os passos a cada PR. Nunca apague `main`, `dev` ou a branch de integração.
 
 ## Workaround para Projects classic deprecado
 
