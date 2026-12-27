@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Use quando for passar o trabalho em andamento para outro agente (agy, Codex) ou outra sessão, ou retomar o que voltou dele. Pedidos como "passa isso pro agy", "faz o handoff", "prepara o prompt para o agy", "retoma de onde parou", "o agy terminou, revisa". Não use para plano que você mesmo vai executar nem para gravar regra.
+description: Use quando for passar o trabalho em andamento para outro agente (agy, Codex, Copilot, Claude) ou outra sessão, ou retomar o que voltou dele. Pedidos como "passa isso pro agy", "faz o handoff", "prepara o prompt para o agy", "retoma de onde parou", "o agy terminou, revisa". Não use para plano que você mesmo vai executar nem para gravar regra.
 argument-hint: "[passar | retomar] [assunto, opcional]"
 ---
 # Handoff
@@ -16,8 +16,9 @@ Sem indicação clara, veja o arquivo: `status: devolvido` é para **retomar**; 
 1. **Fora do git:** crie `.handoff/.gitignore` com uma linha só, `*`. A pasta passa a se ignorar sozinha; não mexa no `.gitignore` do projeto nem em `.git/`.
 2. **Não perca o anterior:** se houver um `.handoff/handoff.md` com status `aberto` ou `devolvido`, mostre o objetivo dele e pergunte antes de sobrescrever.
 3. **Confira o estado real** com `git status --short`, `git rev-parse --short HEAD` e a branch. Não escreva de memória.
-4. **Escreva** no modelo abaixo. Só fato verificado; o que for suposição vai em "Em aberto".
-5. **Entregue** um único bloco de código com o prompt para colar, sem nada para mim dentro dele:
+4. **Traga a memória:** leia as notas na pasta mostrada por `bash ~/.claude/skills/playbook/scripts/memoria.sh pasta`, se existir, e **copie** para "Decisões" e "Limites" as regras de negócio e decisões que servem a esta tarefa. O outro agente pode não ter acesso à pasta.
+5. **Escreva** no modelo abaixo. Só fato verificado; o que for suposição vai em "Em aberto".
+6. **Entregue** um único bloco de código com o prompt para colar, sem nada para mim dentro dele:
 
 ```
 Leia .handoff/handoff.md na raiz do projeto e os arquivos citados nele. Execute "Próximos passos" na ordem, respeitando "Limites". Não faça commit nem push. No fim, preencha "Retorno" e troque o status para devolvido.
@@ -28,8 +29,8 @@ Leia .handoff/handoff.md na raiz do projeto e os arquivos citados nele. Execute 
 ```markdown
 ---
 status: aberto
-de: claude
-para: agy
+de: quem está passando
+para: quem vai receber
 branch: feat/exemplo
 base: a1b2c3d
 ---
