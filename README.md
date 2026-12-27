@@ -61,8 +61,9 @@ Peça do seu jeito. Não precisa citar o nome da skill.
 | **`lembrar`** | "guarda essa regra do negócio" | Nota do projeto para você aprovar, que volta nas próximas sessões |
 | **`handoff`** | "passa isso pro agy" | Um `.handoff/handoff.md` com estado, decisões e próximos passos, o prompt para colar e a revisão na volta |
 | **`aprender`** | `/playbook:aprender` | Lista de regras novas para você aprovar, sem repetir as que já existem |
+| **`ensinar`** | "me ensina o que você fez fora do padrão" | Cada desvio com a regra (`arquivo:linha`), o porquê e o jeito certo, sem alterar nada |
 | **`commit`** | "commita isso" | Agrupa o diff em commits lógicos no padrão do repo e pede aprovação antes de executar |
-| **`git-pr`** | "abre o PR" | Template de PR em PT-BR, keyword `Closes #N` em inglês e fallback REST do `gh` |
+| **`git-pr`** | "abre o PR" | Template de PR em PT-BR, keyword `Closes #N` em inglês e fallback REST do `gh` e limpeza da branch depois do merge |
 | **`contestar`** | "contesta o que foi feito" | Ataque read-only em 5 eixos (lógica, custo, código, legibilidade, usabilidade) com repro |
 | **`detail-issue`** | "detalha a issue #42" | Especificação ancorada em `arquivo:linha` com passos e critérios de aceite |
 | **`pr-comment`** | "posta os comentários no PR" | Review agrupada com comentários inline ancorados só em linhas válidas do diff |
@@ -140,8 +141,25 @@ O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global
 
 A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git, com as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
 
+### O básico do ai-memory
+
+O [ai-memory](https://github.com/akitaonrails/ai-memory) é opcional. É um servidor que roda na sua máquina e dá a mesma memória a vários agentes:
+
+1. **Captura:** hooks no Claude Code, no agy e em outros agentes registram o começo da sessão, seus pedidos e trechos do uso de ferramentas.
+2. **Guarda:** tudo fica em `~/.local/share/ai-memory`, num banco local e numa wiki em Markdown separada por projeto.
+3. **Devolve:** o agente consulta a memória pelas ferramentas MCP (`memory_query`, `memory_briefing`), e uma sessão nova recebe o handoff que a anterior deixou.
+
+| Você quer | Faça |
+|---|---|
+| Capturar um projeto (no modo allowlist) | `ai-memory project init` na raiz dele |
+| Ver o que ele sabe | Pergunte "o que você lembra deste projeto?" ou abra `http://127.0.0.1:49374/web` |
+| Conferir se está capturando | `ai-memory doctor` |
+| Guardar uma regra ou decisão | `/playbook:lembrar` |
+
+O que ele captura é pista, não regra: só vira regra do playbook pelo `/playbook:aprender`, com o seu ok.
+
 <details>
-<summary><b>Integração recomendada: união com o ai-memory</b></summary>
+<summary><b>Instalar e integrar o ai-memory ao playbook</b></summary>
 
 Quando o [ai-memory](https://github.com/akitaonrails/ai-memory) está instalado, ele assume o papel de **única memória persistente** (captura automática de sessões, busca híbrida, wiki por projeto, handoffs, lint e perfil global), enquanto o playbook cuida dos **padrões curados e aprovados por você** e do **refino evolutivo**:
 
