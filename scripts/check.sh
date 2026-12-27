@@ -75,3 +75,41 @@ HOME="$tmp" ./install.sh >/dev/null
 [[ "$(grep -c 'skills/playbook/global/CLAUDE.md' "$tmp/.claude/CLAUDE.md")" == 1 ]] || { echo "ERRO install.sh duplicou o import" >&2; exit 1; }
 [[ -f "$tmp/.claude/rules/typescript.md" ]] || { echo "ERRO install.sh não ligou as rules" >&2; exit 1; }
 echo "Instalador: ok"
+
+# Memória: nada sem notas, índice com notas, uma pasta por repo mesmo em worktree, e nada fora da base.
+bash -n scripts/memoria.sh
+mem="$PWD/scripts/memoria.sh"
+unset CODEX_HOME COPILOT_HOME XDG_CONFIG_HOME
+export HOME="$tmp" PLAYBOOK_MEMORIA="$tmp/notas" GIT_CONFIG_GLOBAL="$tmp/gitconfig"
+git config --global user.name teste
+git config --global user.email teste@example.com
+falha() { echo "ERRO memoria.sh: $1" >&2; exit 1; }
+git init -q "$tmp/a b/app" && cd "$tmp/a b/app"
+git commit -q --allow-empty -m inicio
+[[ -z "$("$mem" inicio)" ]] || falha "escreveu algo sem notas"
+d="$("$mem" pasta)"
+[[ "$d" == "$tmp/notas/a b__app" ]] || falha "pasta inesperada: $d"
+mkdir -p "$d"
+printf '## Pedido pago não cancela\ncorpo\n' > "$d/negocio.md"
+seq 1 60 > "$d/agora.md"
+out="$("$mem" inicio)"
+grep -qF -- '- Pedido pago não cancela' <<< "$out" || falha "índice sem o título"
+! grep -qx corpo <<< "$out" || falha "índice trouxe o corpo da nota"
+grep -qx 40 <<< "$out" && ! grep -qx 41 <<< "$out" || falha "agora.md sem corte"
+"$mem" salvar teste >/dev/null
+[[ "$("$mem" salvar teste)" == "Nada mudou." ]] || falha "salvou sem mudança"
+git worktree add -q "$tmp/outra" -b outra
+[[ "$(cd "$tmp/outra" && "$mem" pasta)" == "$d" ]] || falha "worktree com pasta própria"
+regras="$tmp/agente/AGENTS.md"
+mkdir -p "$tmp/agente"
+printf '# Minhas regras\n\n- uma\n' > "$regras"
+cp "$regras" "$tmp/antes.md"
+"$mem" ligar "$regras" >/dev/null
+"$mem" ligar "$regras" >/dev/null
+[[ "$(grep -c 'memoria.sh" inicio' "$regras")" == 1 ]] || falha "ligar duplicou o trecho"
+"$mem" desligar "$regras" >/dev/null
+cmp -s "$regras" "$tmp/antes.md" || falha "desligar mudou o resto do arquivo"
+! "$mem" ligar inexistente 2>/dev/null || falha "aceitou agente desconhecido"
+"$mem" ligar codex >/dev/null
+[[ -s "$tmp/.codex/AGENTS.md" ]] || falha "ligar codex não criou o arquivo"
+echo "Memória: ok"
