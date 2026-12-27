@@ -3,6 +3,7 @@
 #   pasta             mostra a pasta de notas do projeto atual
 #   inicio            texto que o hook entrega ao abrir a sessão
 #   salvar <mensagem> versiona as notas do projeto num git local, sem remoto
+#   status            mostra se o projeto usa ai-memory, notas locais ou ambos
 #   ligar <agente>    ensina outro agente a usar a memória: agy, codex, copilot,
 #                     gemini, opencode ou o caminho do arquivo de instruções dele
 #   desligar <agente> tira o que o ligar pôs
@@ -56,6 +57,30 @@ inicio() {
   fi
   titulos "$d/negocio.md"
   titulos "$d/decisoes.md"
+  if [[ -f "$(raiz)/.ai-memory.toml" ]]; then
+    echo
+    echo "Aviso: este projeto também tem .ai-memory.toml; prefira o ai-memory como fonte única para evitar duplicar notas."
+  fi
+}
+
+status() {
+  local r d marker="não" cli="não" notas="não"
+  r="$(raiz)"
+  d="$(pasta)"
+  [[ -f "$r/.ai-memory.toml" ]] && marker="sim ($r/.ai-memory.toml)"
+  command -v ai-memory >/dev/null 2>&1 && cli="sim ($(command -v ai-memory))"
+  [[ -s "$d/agora.md" || -s "$d/negocio.md" || -s "$d/decisoes.md" ]] && notas="sim ($d)"
+  echo "Projeto: $r"
+  echo "ai-memory CLI: $cli"
+  echo "Marcador .ai-memory.toml: $marker"
+  echo "Notas locais (fallback): $notas"
+  if [[ "$cli" == sim* && "$marker" == sim* ]]; then
+    echo "Backend recomendado: ai-memory"
+  elif [[ "$cli" == sim* ]]; then
+    echo "Backend recomendado: ai-memory (crie .ai-memory.toml com 'ai-memory project init' para travar o escopo)"
+  else
+    echo "Backend recomendado: memoria.sh (markdown local)"
+  fi
 }
 
 salvar() {
@@ -127,7 +152,8 @@ ligar() {
 case "${1:-}" in
   pasta) pasta ;;
   inicio) inicio ;;
+  status) status ;;
   salvar) salvar "${2:?falta a mensagem}" ;;
   ligar | desligar) ligar "$1" "${2:?falta o agente}" ;;
-  *) echo "Uso: memoria.sh pasta | inicio | salvar <mensagem> | ligar <agente> | desligar <agente>" >&2; exit 2 ;;
+  *) echo "Uso: memoria.sh pasta | inicio | status | salvar <mensagem> | ligar <agente> | desligar <agente>" >&2; exit 2 ;;
 esac

@@ -125,33 +125,29 @@ O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global
 A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git, com as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
 
 <details>
-<summary><b>Opcional: captura automática com o ai-memory</b></summary>
+<summary><b>Integração recomendada: união com o ai-memory</b></summary>
 
-Você não precisa dele para usar a memória acima. A configuração abaixo vem da documentação do projeto e ainda não foi testada aqui.
+Quando o [ai-memory](https://github.com/akitaonrails/ai-memory) está instalado, ele assume o papel de **única memória persistente** (captura automática de sessões, busca híbrida, wiki por projeto, handoffs, lint e perfil global), enquanto o playbook cuida dos **padrões curados e aprovados por você** e do **refino evolutivo**:
 
-O [ai-memory](https://github.com/akitaonrails/ai-memory) captura as sessões por hooks e entrega o contexto ao próximo agente sozinho. O `install.sh` não instala nem depende dele.
+- **`ai-memory`** guarda sessões, `_rules/`, `decisions/`, `gotchas/`, `procedures/` e handoffs.
+- **`/playbook:lembrar`** grava direto no `ai-memory` (`memory_write_page`) quando o MCP está disponível e cai para `~/.playbook-memoria/` só quando não está — evitando duas memórias paralelas.
+- **`/playbook:handoff`** usa `memory_handoff_begin` / `memory_handoff_list` / `memory_handoff_accept` e gera `.handoff/handoff.md` como espelho portátil para agentes sem MCP.
+- **`/playbook:aprender`** lê correções da conversa, `rule_suggestion` do `memory_lint`, páginas `_rules/`/`gotchas/`/`decisions/` e `ai-memory profile review`. Cada item aprovado vira regra em `global/rules/` / `CLAUDE.md`, **guard automático** no projeto (quando verificável por código/teste) ou descarte — e a página de origem recebe `memory_feedback` (`helpful` / `stale`) para fechar o ciclo.
 
-Esta configuração só captura os projetos que você marcar e não injeta preferência que você não aprovou. Depois de [instalar o binário](https://github.com/akitaonrails/ai-memory/blob/main/docs/install.md), rode `ai-memory init` e ajuste o `~/.local/share/ai-memory/config.toml`. Se a chave ou a seção já existir, edite em vez de repetir:
-
-```toml
-# no topo, antes de qualquer [seção]
-embedding_provider = "none"        # sem baixar o modelo de busca
-
-[profile]
-inject_on_session_start = false    # preferência só vira regra pelo /playbook:aprender
-```
-
-Ligue os hooks em modo allowlist **antes** do `setup`:
+Para travar o escopo do projeto (especialmente em clientes MCP estáticos como `--no-session-id`), copie [templates/ai-memory.toml.example](templates/ai-memory.toml.example) para `.ai-memory.toml` na raiz do repositório ou rode `ai-memory project init`. Confira o modo ativo em qualquer pasta com:
 
 ```bash
-ai-memory install-hooks --agent claude-code --apply --capture-mode allowlist
-ai-memory install-hooks --agent antigravity --apply --capture-mode allowlist
-ai-memory setup --agent claude-code --agent antigravity --plan   # só mostra
-ai-memory setup --agent claude-code --agent antigravity
-touch .ai-memory.toml              # em cada projeto que quiser capturar
+bash ~/.claude/skills/playbook/scripts/memoria.sh status
 ```
 
-Com ele instalado, o `/playbook:aprender` também lê o `ai-memory profile review`. Nada é gravado sem o seu ok. Para remover: `ai-memory uninstall --apply`.
+Para conectar todos os seus agentes ao mesmo servidor `ai-memory`:
+
+```bash
+ai-memory setup --agent claude-code --agent antigravity-cli --agent copilot-cli --plan   # só mostra
+ai-memory setup --agent claude-code --agent antigravity-cli --agent copilot-cli
+```
+
+Se preferir captura somente em projetos marcados, passe `--capture-mode allowlist` em `ai-memory install-hooks`.
 
 </details>
 
