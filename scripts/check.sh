@@ -65,6 +65,34 @@ if errors:
 print("Arquivos: ok")
 PY
 
+# Linha removida que começa com "-- " não pode virar cabeçalho de arquivo.
+python3 -B - <<'PY'
+import sys
+sys.path.insert(0, "skills/pr-comment/scripts")
+from commentable_lines import anchors
+
+diff = """diff --git a/x.sql b/x.sql
+--- a/x.sql
++++ b/x.sql
+@@ -1,4 +1,3 @@
+ select 1;
+--- nota
+-select 2;
++select 3;
+ select 4;
+diff --git a/novo.txt b/novo.txt
+--- /dev/null
++++ b/novo.txt
+@@ -0,0 +1 @@
++oi
+"""
+esperado = [("x.sql", 1, "RIGHT"), ("x.sql", 2, "LEFT"), ("x.sql", 3, "LEFT"),
+            ("x.sql", 2, "RIGHT"), ("x.sql", 3, "RIGHT"), ("novo.txt", 1, "RIGHT")]
+if anchors(diff) != esperado:
+    sys.exit(f"ERRO commentable_lines.py: {anchors(diff)}")
+print("Âncoras de PR: ok")
+PY
+
 # O instalador roda duas vezes num HOME vazio e não pode duplicar nada.
 bash -n install.sh
 tmp="$(mktemp -d)"

@@ -156,14 +156,27 @@ Para travar o escopo do projeto (especialmente em clientes MCP estáticos como `
 bash ~/.claude/skills/playbook/scripts/memoria.sh status
 ```
 
-Para conectar todos os seus agentes ao mesmo servidor `ai-memory`:
+Por padrão ele captura todos os projetos. Para capturar só os que você marcar, [instale o binário](https://github.com/akitaonrails/ai-memory/blob/main/docs/install.md), rode `ai-memory init` e ajuste o `~/.local/share/ai-memory/config.toml` **antes** do `setup`. Se a chave ou a seção já existir, edite em vez de repetir:
 
-```bash
-ai-memory setup --agent claude-code --agent antigravity-cli --agent copilot-cli --plan   # só mostra
-ai-memory setup --agent claude-code --agent antigravity-cli --agent copilot-cli
+```toml
+# no topo, antes de qualquer [seção]
+embedding_provider = "none"        # sem baixar o modelo de busca
+
+[profile]
+inject_on_session_start = false    # preferência só vira regra pelo /playbook:aprender
 ```
 
-Se preferir captura somente em projetos marcados, passe `--capture-mode allowlist` em `ai-memory install-hooks`.
+Depois ligue os hooks em modo allowlist e conecte os agentes que você usa:
+
+```bash
+ai-memory install-hooks --agent claude-code --apply --capture-mode allowlist
+ai-memory install-hooks --agent antigravity-cli --apply --capture-mode allowlist
+ai-memory setup --agent claude-code --agent antigravity-cli --plan   # só mostra
+ai-memory setup --agent claude-code --agent antigravity-cli
+ai-memory project init             # em cada projeto que quiser capturar
+```
+
+Para remover: `ai-memory uninstall --apply`.
 
 </details>
 

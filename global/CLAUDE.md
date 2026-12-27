@@ -20,7 +20,8 @@
 - Issue relacionada: `Refs #123` no fim. Para fechar issue pelo PR, use keyword em inglês (`Closes #123`).
 - Sem `Co-Authored-By` nem "Generated with Claude Code" em commit ou PR, salvo pedido explícito.
 - Nunca faça force push em branch compartilhada (`main`, `dev`, `develop`, `qa`, ou branch de colega).
-- Em tarefas paralelas, use um `git worktree` por tarefa; ao finalizar, remova o worktree e apague a branch pelo nome exato (nunca por prefixo).
+- Em tarefas paralelas, use um `git worktree` por tarefa; ao finalizar, remova o worktree.
+- Depois do merge, apague a branch no GitHub e a local, pelo nome exato (nunca por prefixo). PR empilhado em cima dela: mude a base dele antes de apagar.
 
 # Pull requests e issues
 - Antes de abrir um PR, leia `~/.claude/skills/playbook/templates/pull-request.md` e siga o modelo.
