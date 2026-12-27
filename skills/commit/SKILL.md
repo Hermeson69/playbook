@@ -2,7 +2,6 @@
 name: commit
 description: Agrupa mudanças não commitadas em commits lógicos e escreve as mensagens no padrão do repositório. Dispara quando o usuário pedir "commita", "faz o commit", "organiza os commits", "gera a mensagem de commit", "/commit". Analisa o diff, propõe o agrupamento para aprovação antes de executar e nunca se adiciona como coautor.
 allowed-tools:
-  - Bash
   - Read
   - Grep
   - Glob

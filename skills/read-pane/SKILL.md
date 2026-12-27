@@ -2,7 +2,6 @@
 name: read-pane
 description: "Lê o que está acontecendo em outra pane do terminal (Herdr ou tmux), como saída de comando, log de servidor ou progresso de um agente delegado, e resume o estado ao usuário. Dispara quando o usuário pedir \"lê a pane\", \"vê o que o opencode está fazendo\", \"como está o agente ao lado\", \"status da delegação\", \"/read-pane\". Read-only: nunca digita, aprova diálogo ou fecha pane."
 allowed-tools:
-  - Bash
   - Read
 ---
 
