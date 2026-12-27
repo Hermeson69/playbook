@@ -82,11 +82,15 @@ Cada arquivo entra no contexto só quando o Claude abre um arquivo que combina.
 | `react-native` | Rotas, features e estilos de app Expo |
 | `react-web` | Páginas e componentes React, com Tailwind e acessibilidade |
 | `animation` | Componentes web e hooks com GSAP, Lenis ou Three.js |
-| `express` | Rotas, controllers, services e schemas |
+| `express` | Rotas, controllers, services, schemas e layout de referência Express 5 |
 | `drizzle` | Schema, repositories e migrations |
-| `python` | `.py` |
-| `fastapi` | Módulos da API e migrations |
-| `docker` | `Dockerfile` e compose |
+| `python` | `.py` (tipagem, docstrings, estrutura, tempo, erros, async e logs) |
+| `fastapi` | Camadas, DI, contrato HTTP, SQLAlchemy sem `relationship()` e seção opcional do `tempest-fastapi-sdk` |
+| `backend-patterns` | Transações, outbox, webhooks, fluxos financeiros, storage, filas e Web Push + SSE |
+| `backend-security` | Auth, escopo 404, guards, LGPD, auditoria e logs sem PII |
+| `backend-testing` | Suíte pytest, docstring `Cenário`/`Esperado`, test doubles e invariantes estruturais |
+| `django` | CBVs, OO e `querysets.py` como repository em projetos Django/DRF |
+| `docker` | `Dockerfile` e compose (incluindo profiles multiambiente) |
 | `github-actions` | Workflows e `eas.json`, com build de iOS e Android |
 
 O que vale em toda conversa, como estilo de resposta, commits e pull requests, fica no `global/CLAUDE.md`, com no máximo 50 linhas.
