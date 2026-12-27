@@ -92,6 +92,8 @@ Cada arquivo entra no contexto só quando o Claude abre um arquivo que combina.
 | `backend-security` | Auth, escopo 404, guards, LGPD, auditoria e logs sem PII |
 | `backend-testing` | Suíte pytest, docstring `Cenário`/`Esperado`, test doubles e invariantes estruturais |
 | `django` | CBVs, OO e `querysets.py` como repository em projetos Django/DRF |
+| `packages-and-docs` | Pacotes publicados, `make publish`/`docs-deploy`, smoke `python -I` e README de SDK |
+| `dependencies` | Depender vs implementar, leitura da fonte de libs base, pins e issues em SDKs próprios |
 | `docker` | `Dockerfile` e compose (incluindo profiles multiambiente) |
 | `github-actions` | Workflows e `eas.json`, com build de iOS e Android |
 
