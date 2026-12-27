@@ -1,5 +1,8 @@
 {
   "name": "playbook",
+  "version": "1.0.0",
   "description": "Regras e skills pessoais para todos os projetos",
-  "author": { "name": "Hermeson Alves de Oliveira" }
+  "author": { "name": "Hermeson Alves de Oliveira" },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png"
 }
