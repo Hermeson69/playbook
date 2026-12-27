@@ -157,10 +157,12 @@ status() {
   command -v ai-memory >/dev/null 2>&1 && cli="sim ($(command -v ai-memory))"
   [[ -s "$d/agora.md" || -s "$d/negocio.md" || -s "$d/decisoes.md" ]] && notas="sim ($d)"
   echo "Projeto: $r"
-  echo "ai-memory CLI: $cli"
-  echo "Marcador .ai-memory.toml: $marker"
+  if [[ "$cli" == sim* || "$marker" == sim* ]]; then
+    echo "ai-memory CLI: $cli"
+    echo "Marcador .ai-memory.toml: $marker"
+  fi
   if captura_ligada; then ligada="ligada"; fi
-  echo "Notas locais (fallback): $notas"
+  echo "Notas locais: $notas"
   echo "Captura de onde parou: $ligada"
   if [[ "$cli" == sim* && "$marker" == sim* ]]; then
     echo "Backend recomendado: ai-memory"

@@ -7,6 +7,8 @@ argument-hint: "[assunto, opcional]"
 
 Guarda e acha o que só vale **neste projeto**. Para guardar são dois turnos: no primeiro você **só propõe** e para; no segundo, grava o que eu aprovei.
 
+**Sem o MCP `ai-memory` na sessão, use o fallback em silêncio:** não cite o `ai-memory` nem avise que ele falta, em nenhuma mensagem, nota ou arquivo.
+
 Assunto pedido: $ARGUMENTS
 
 ## Achar o que já fizemos
@@ -47,8 +49,8 @@ O título tem que dizer a regra sem abrir a nota: "Pedido pago não pode ser can
 6. Responda neste formato e pare:
 
 ```
-**Proponho** (destino: ai-memory | memoria.sh)
-1. `decisions/<slug>.md` (kind: decision, tier: semantic)
+**Proponho**
+1. `<arquivo ou página de destino>`
    > ## Título
    > Texto exato da nota.
 

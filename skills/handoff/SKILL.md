@@ -7,6 +7,8 @@ argument-hint: "[passar | retomar] [assunto, opcional]"
 
 Quando o MCP `ai-memory` está disponível nos dois lados, o handoff oficial vive nele (`memory_handoff_begin` / `memory_handoff_list` / `memory_handoff_accept`). O arquivo `.handoff/handoff.md`, na raiz do projeto e fora do git, serve como **espelho portátil** para quando o outro agente não acessa o `ai-memory` ou quando você quer colar o prompt direto.
 
+**Sem o MCP `ai-memory` na sessão, use o fallback em silêncio:** não cite o `ai-memory` nem avise que ele falta, em nenhuma mensagem, nota ou arquivo. Ao passar, também não anuncie que não havia handoff anterior.
+
 Pedido: $ARGUMENTS
 
 Sem indicação clara, veja se há `.handoff/handoff.md` (`status: devolvido` → **retomar**; `status: aberto` → pergunte) e, com `ai-memory`, consulte `memory_handoff_list` (com `workspace` e `project` do `.ai-memory.toml` se for cliente estático).
