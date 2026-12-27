@@ -7,9 +7,9 @@
   </picture>
 </h1>
 
-**Explique uma vez. O Claude Code lembra em todos os projetos.**
+**Explique uma vez. Seus agentes lembram.**
 
-Regras que carregam sozinhas pelo tipo de arquivo, skills que criam telas e endpoints na sua arquitetura e um comando que transforma correção em regra.
+Regras e skills que levam o seu jeito de trabalhar a todos os projetos do Claude Code, e uma memória por projeto que ele divide com os outros agentes.
 
 [![Validate](https://github.com/Hermeson69/playbook/actions/workflows/validate.yml/badge.svg)](https://github.com/Hermeson69/playbook/actions/workflows/validate.yml)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
@@ -25,13 +25,16 @@ Regras que carregam sozinhas pelo tipo de arquivo, skills que criam telas e endp
 
 Você corrige o Claude num projeto. No projeto seguinte, ele erra igual. O `CLAUDE.md` vira um texto enorme, copiado de repo em repo, que ocupa contexto até quando você só quer mudar um botão.
 
+E quando você troca de sessão ou de agente, explica tudo de novo: a regra do negócio, o que foi decidido, onde parou.
+
 ## A solução
 
 - **Uma fonte só.** Corrija aqui e vale em todos os projetos.
 - **Contexto leve.** A regra de Drizzle só entra quando você abre um arquivo de banco. A de Docker, só no `Dockerfile`.
 - **Aprende com você.** `/playbook:aprender` lê suas correções, propõe a regra e só grava o que você aprovar.
 - **O projeto manda.** O que o código já usa vence o playbook.
-- **Lembra do projeto.** Regras do negócio, decisões e onde você parou voltam sozinhas na próxima sessão.
+- **Lembra do projeto.** Regras do negócio, decisões e onde você parou voltam na próxima sessão.
+- **Serve a vários agentes.** Claude Code, `agy`, Codex e outros leem as mesmas notas do projeto.
 - **Markdown e scripts curtos.** Dá para ler, editar e versionar tudo.
 
 ## Instalar
@@ -121,7 +124,10 @@ O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global
 
 A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git, com as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
 
-### Opcional: ai-memory
+<details>
+<summary><b>Opcional: captura automática com o ai-memory</b></summary>
+
+Você não precisa dele para usar a memória acima. A configuração abaixo vem da documentação do projeto e ainda não foi testada aqui.
 
 O [ai-memory](https://github.com/akitaonrails/ai-memory) captura as sessões por hooks e entrega o contexto ao próximo agente sozinho. O `install.sh` não instala nem depende dele.
 
@@ -147,26 +153,32 @@ touch .ai-memory.toml              # em cada projeto que quiser capturar
 
 Com ele instalado, o `/playbook:aprender` também lê o `ai-memory profile review`. Nada é gravado sem o seu ok. Para remover: `ai-memory uninstall --apply`.
 
+</details>
+
 ## Como funciona
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#768390", "textColor": "#ffffff", "edgeLabelBackground": "#1f2937"}}}%%
 flowchart LR
-  A["Você corrige o Claude"] --> B["/playbook:aprender"]
-  B --> C{"Você aprova?"}
-  C -->|sim| D["Regra no playbook"]
-  C -->|não| E["Descartada"]
-  D --> F["Vale em todos os projetos"]
-  F --> A
+  A["Você explica"] -->|vale em todos| C["aprender"]
+  A -->|só neste projeto| D["lembrar"]
+  C -->|você aprova| G["Regra"]
+  D -->|você aprova| H["Nota"]
+  G --> I["Claude Code"]
+  H --> I
+  H --> J["Outros agentes"]
+  I <-->|handoff| J
 
   classDef step fill:#1f2937,stroke:#768390,color:#ffffff
   classDef main fill:#9a3412,stroke:#768390,color:#ffffff
   classDef good fill:#166534,stroke:#768390,color:#ffffff
-  class A,C,E step
-  class B main
-  class D,F good
-  linkStyle default stroke:#768390,stroke-width:2px
+  class A step
+  class C,D main
+  class G,H,I,J good
+  linkStyle default stroke:#768390,stroke-width:2px,color:#ffffff
 ```
+
+O que você não aprova é descartado. As regras carregam no Claude Code; as notas do projeto, em qualquer agente que você ligar.
 
 | Conteúdo | Lugar | Quando carrega |
 |---|---|---|
@@ -174,7 +186,7 @@ flowchart LR
 | Vale para um tipo de arquivo | `global/rules/` | Ao abrir um arquivo do `paths` |
 | Passo a passo de uma tarefa | `skills/` | Quando o pedido combina |
 | Só existe em um projeto | `CLAUDE.md` do projeto | Naquele projeto |
-| Memória de um projeto | `~/.playbook-memoria/` | Ao abrir a sessão |
+| Memória de um projeto | `~/.playbook-memoria/` | Onde parou e os títulos, ao abrir a sessão; a nota, quando servir |
 | Tarefa passada a outro agente | `.handoff/handoff.md` do projeto | Ao passar ou retomar |
 
 ## Personalizar
@@ -184,7 +196,7 @@ Estas regras refletem o meu jeito de trabalhar. Para usar o seu, faça um fork e
 Só entra regra que o Claude errou ou que você já explicou duas vezes. Nunca segredo, token ou dado de cliente.
 
 ```bash
-./scripts/check.sh           # frontmatter, limites, caminhos e instalador
+./scripts/check.sh           # frontmatter, limites, instalador e memória
 claude plugin validate .     # formato do plugin
 ```
 
@@ -193,7 +205,7 @@ O `check.sh` precisa de Python 3 com PyYAML. O CI roda os dois a cada push e, to
 ## Perguntas
 
 **Vai pesar no meu contexto?**
-O `global/CLAUDE.md` e as descrições das skills entram sempre. As regras e o corpo das skills, só quando servem.
+O `global/CLAUDE.md` e as descrições das skills entram sempre. As regras e o corpo das skills, só quando servem. Da memória entram no máximo 40 linhas de onde você parou e 30 títulos de cada outra nota.
 
 **E se contradisser o meu projeto?**
 As regras dizem que o que o projeto já usa vence. Se notar um conflito, corrija a regra aqui.
@@ -202,12 +214,12 @@ As regras dizem que o que o projeto já usa vence. Se notar um conflito, corrija
 Um plugin não carrega `CLAUDE.md` nem `rules/`. O `install.sh` liga as três partes.
 
 **Como atualizo?**
-`git pull` na pasta do repo. Os symlinks já apontam para ela.
+`git pull` na pasta do repo. Os symlinks já apontam para ela. Se mudar a pasta de lugar, apague o symlink `~/.claude/skills/playbook` e rode de novo o `install.sh` e o `memoria.sh ligar`.
 
 ## Desinstalar
 
-1. Apague a linha `@~/.claude/skills/playbook/global/CLAUDE.md` do `~/.claude/CLAUDE.md`.
-2. Rode `rm ~/.claude/rules ~/.claude/skills/playbook`. São só symlinks.
-3. Apague a pasta do repo, se quiser.
-4. Se ligou outros agentes, rode antes `scripts/memoria.sh desligar <agente>` para cada um.
+1. Se ligou outros agentes, rode `~/.claude/skills/playbook/scripts/memoria.sh desligar <agente>` para cada um.
+2. Apague a linha `@~/.claude/skills/playbook/global/CLAUDE.md` do `~/.claude/CLAUDE.md`.
+3. Rode `rm ~/.claude/rules ~/.claude/skills/playbook`. São só symlinks.
+4. Apague a pasta do repo, se quiser.
 5. As notas continuam em `~/.playbook-memoria`. Apague só se não precisar mais delas.
