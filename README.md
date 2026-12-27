@@ -15,7 +15,7 @@ Regras que carregam sozinhas pelo tipo de arquivo, skills que criam telas e endp
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
 ![Markdown](https://img.shields.io/badge/100%25-markdown-1f6feb)
 
-[Instalar](#instalar) · [Skills](#skills) · [Regras](#regras) · [Como funciona](#como-funciona) · [Personalizar](#personalizar)
+[Instalar](#instalar) · [Skills](#skills) · [Regras](#regras) · [Memória](#memória-entre-agentes) · [Como funciona](#como-funciona) · [Personalizar](#personalizar)
 
 </div>
 
@@ -54,6 +54,7 @@ Peça do seu jeito. Não precisa citar o nome da skill.
 | **`web-page`** | "quero uma página /contato" | Rota, seções em componentes, estados do formulário e o link no site |
 | **`api-endpoint`** | "preciso de um CRUD de pedidos" | Módulo em camadas no Express ou FastAPI, validação, erros, paginação e documentação |
 | **`drizzle-migration`** | "renomeia a coluna phone" | Schema e usos atualizados, com aviso antes de qualquer passo que apague dados |
+| **`handoff`** | "passa isso pro agy" | Um `.handoff/handoff.md` com estado, decisões e próximos passos, o prompt para colar e a revisão na volta |
 | **`aprender`** | `/playbook:aprender` | Lista de regras novas para você aprovar, sem repetir as que já existem |
 
 ### O que muda na prática
@@ -87,6 +88,10 @@ O que vale em toda conversa, como estilo de resposta, commits e pull requests, f
 
 **Modelos prontos** em `templates/`: [pull request](templates/pull-request.md), [`CLAUDE.md` de projeto](templates/CLAUDE.projeto.md) e [workflow do EAS para iOS e Android](templates/workflows/eas-build-submit.yml).
 
+## Memória entre agentes
+
+O playbook guarda **regras**. Para o **estado do trabalho**, a skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta. Sem serviço nem captura automática.
+
 ## Como funciona
 
 ```mermaid
@@ -114,6 +119,7 @@ flowchart LR
 | Vale para um tipo de arquivo | `global/rules/` | Ao abrir um arquivo do `paths` |
 | Passo a passo de uma tarefa | `skills/` | Quando o pedido combina |
 | Só existe em um projeto | `CLAUDE.md` do projeto | Naquele projeto |
+| Estado do trabalho em andamento | `.handoff/handoff.md` do projeto | Ao passar ou retomar |
 
 ## Personalizar
 
