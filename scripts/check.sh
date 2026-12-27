@@ -145,3 +145,60 @@ touch "$tmp/a b/app/.ai-memory.toml"
 "$mem" inicio | grep -qF ".ai-memory.toml" || falha "inicio não avisou sobre marcador .ai-memory.toml"
 rm -f "$tmp/a b/app/.ai-memory.toml"
 echo "Memória: ok"
+
+# Captura: nada desligada, rascunho sem texto da conversa, teto de tamanho.
+unset CLAUDE_CONFIG_DIR CLAUDE_CODE_SESSION_ID
+app="$tmp/a b/app"
+sessoes="$HOME/.claude/projects/$(sed 's/[^A-Za-z0-9]/-/g' <<< "$app")"
+outro="$HOME/.claude/projects/$(sed 's/[^A-Za-z0-9]/-/g' <<< "$app-2")"
+mkdir -p "$sessoes" "$outro"
+fala() { printf '{"type":"%s","cwd":"%s","timestamp":"2026-01-0%sT10:00:00Z","message":{"content":"%s"}}\n' "$1" "$2" "$3" "$4"; }
+{
+  fala user "$app" 1 "Como calcular o FRETE grátis do pedido? senha=abacaxi123 ghp_abcdefghijklmnop1234 4/0Aexemplo-de-codigo-oauth-1234"
+  fala assistant "$app" 2 "O frete é grátis acima de 200."
+  printf '{"type":"user","cwd":"%s","message":{"content":[{"type":"tool_result","content":"frete da ferramenta"}]}}\n{cortado' "$app"
+} > "$sessoes/aaaaaaaa-1.jsonl"
+fala user "$app-2" 3 "frete do outro projeto" > "$outro/bbbbbbbb-2.jsonl"
+fim() { printf '{"cwd":"%s","session_id":"aaaaaaaa-1","transcript_path":"%s"}' "$app" "${1:-$sessoes/aaaaaaaa-1.jsonl}" | "$mem" rascunho claude; }
+rascunho="$tmp/notas/.rascunhos/a b__app.md"
+fim && [[ ! -e "$rascunho" ]] || falha "gravou rascunho com a captura desligada"
+"$mem" captura ligar >/dev/null
+fim "$tmp/nao-existe.jsonl" && [[ ! -e "$rascunho" ]] || falha "sessão vazia gerou rascunho"
+for i in $(seq 30); do : > "solto$i.txt"; done
+fim && [[ -s "$rascunho" ]] || falha "não gravou o rascunho"
+! grep -qi 'frete' "$rascunho" || falha "rascunho levou texto da conversa"
+(("$(wc -l < "$rascunho")" <= 14)) || falha "rascunho sem corte"
+touch -d '1 hour ago' "$d/agora.md"
+"$mem" inicio | grep "rascunho automático, não aprovado" >/dev/null || falha "inicio não mostrou o rascunho"
+touch "$d/agora.md" && touch -d '1 minute ago' "$rascunho"
+! "$mem" inicio | grep "rascunho automático" >/dev/null || falha "rascunho velho venceu o agora.md"
+agy() { printf '{"workspacePaths":["%s"],"conversationId":"cccccccc","terminationReason":"%s","fullyIdle":true}' "$app" "$1" | "$mem" rascunho agy; }
+[[ "$(agy ERROR)" == '{"decision": "allow"}' ]] && grep -q 'no claude' "$rascunho" || falha "agy: execução com erro virou rascunho"
+[[ "$(agy NO_TOOL_CALL)" == '{"decision": "allow"}' ]] && grep -q 'no agy' "$rascunho" || falha "agy não gravou o rascunho"
+"$mem" captura desligar >/dev/null
+[[ ! -e "$rascunho" ]] || falha "desligar não apagou o rascunho"
+mkdir -p "$HOME/.gemini/config" && echo '{"meu": {"Stop": []}}' > "$HOME/.gemini/config/hooks.json"
+"$mem" ligar agy >/dev/null
+grep -q 'rascunho agy' "$HOME/.gemini/config/hooks.json" || falha "ligar agy não pôs o hook"
+"$mem" desligar agy >/dev/null
+[[ "$(tr -d ' \n' < "$HOME/.gemini/config/hooks.json")" == '{"meu":{"Stop":[]}}' ]] || falha "desligar agy mexeu em outro hook"
+echo "Captura: ok"
+
+# Busca: sem acento nem caixa, sem outro projeto, sem ferramenta, sem segredo e com teto.
+out="$("$mem" buscar FRETE gratis)"
+grep -q 'aaaaaaaa (2x) agente: O frete é grátis' <<< "$out" || falha "busca não achou: $out"
+out="$("$mem" buscar frete --sessao aaaaaaaa)"
+! grep -qE 'outro projeto|da ferramenta|abacaxi|ghp_|4/0A' <<< "$out" || falha "busca vazou: $out"
+grep -q '\[oculto\]' <<< "$out" || falha "busca não mascarou o segredo"
+"$mem" buscar frete --em "$HOME" | grep 'Nada encontrado' >/dev/null || falha "a home trouxe outros projetos"
+[[ "$("$mem" buscar inexistente)" == "Nada encontrado nas sessões deste projeto." ]] || falha "busca vazia com mais de uma linha"
+conversa="$HOME/.gemini/antigravity-cli/brain/dddddddd/.system_generated/logs"
+mkdir -p "$conversa"
+printf '{"conversationId":"dddddddd","workspace":"%s"}\n' "$app" > "$HOME/.gemini/antigravity-cli/history.jsonl"
+printf '{"type":"USER_INPUT","created_at":"2026-01-05T10:00:00Z","content":"<USER_REQUEST>prazo do boleto</USER_REQUEST>"}\n' > "$conversa/transcript.jsonl"
+"$mem" buscar boleto | grep 'agy dddddddd (1x) você: prazo do boleto' >/dev/null || falha "busca não achou a conversa do agy"
+longa="$(printf 'palavra %.0s' $(seq 400))"
+for i in $(seq 12); do for _ in $(seq 12); do fala user "$app" 1 "$longa"; done > "$sessoes/e$i-longa.jsonl"; done
+(("$("$mem" buscar palavra | wc -m)" <= 1800)) || falha "lista passou do teto"
+(("$("$mem" buscar palavra --sessao e1- | wc -m)" <= 4400)) || falha "detalhe passou do teto"
+echo "Busca: ok"

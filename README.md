@@ -58,7 +58,7 @@ Peça do seu jeito. Não precisa citar o nome da skill.
 | **`web-page`** | "quero uma página /contato" | Rota, seções em componentes, estados do formulário e o link no site |
 | **`api-endpoint`** | "preciso de um CRUD de pedidos" | Módulo em camadas no Express ou FastAPI, validação, erros, paginação e documentação |
 | **`drizzle-migration`** | "renomeia a coluna phone" | Schema e usos atualizados, com aviso antes de qualquer passo que apague dados |
-| **`lembrar`** | "guarda essa regra do negócio" | Nota do projeto para você aprovar, que volta nas próximas sessões |
+| **`lembrar`** | "guarda essa regra do negócio", "como a gente resolveu X?" | Nota do projeto para você aprovar, ou o trecho da sessão antiga que responde |
 | **`handoff`** | "passa isso pro agy" | Um `.handoff/handoff.md` com estado, decisões e próximos passos, o prompt para colar e a revisão na volta |
 | **`aprender`** | `/playbook:aprender` | Lista de regras novas para você aprovar, sem repetir as que já existem |
 | **`ensinar`** | "me ensina o que você fez fora do padrão" | Cada desvio com a regra (`arquivo:linha`), o porquê e o jeito certo, sem alterar nada |
@@ -121,9 +121,34 @@ As regras valem em todos os projetos. A memória guarda o que só vale em **um**
 | `decisoes.md` | O que foi decidido e por quê |
 | `agora.md` | Onde o trabalho parou e o próximo passo |
 
-- **Gravar:** `/playbook:lembrar` propõe e só grava o que você aprovar. Nada é capturado escondido.
+- **Gravar:** `/playbook:lembrar` propõe e só grava o que você aprovar. Nada é capturado sem você ligar.
 - **Ler:** ao abrir a sessão, um hook entrega o `agora.md` e só os títulos das outras notas. O Claude abre a nota quando a tarefa pede.
 - **Onde fica:** em `~/.playbook-memoria/<projeto>/`, com git local e sem remoto. Nunca neste repo.
+
+Os comandos abaixo são do `~/.claude/skills/playbook/scripts/memoria.sh`. Rode na pasta do projeto.
+
+### Buscar em sessões antigas
+
+Pergunte "como a gente resolveu X?" ou rode:
+
+```bash
+memoria.sh buscar frete grátis            # todas as palavras na mesma fala
+memoria.sh buscar frete --sessao 1a2b3c4d # mais trechos de uma sessão
+memoria.sh buscar frete --em ~/outro/repo # outro projeto, só quando você pede
+```
+
+Lê as conversas que o Claude Code e o agy já guardam em disco. Não copia nada, esconde o que parece segredo e devolve no máximo uns 450 tokens (1.100 com `--sessao`). O Claude Code apaga conversas com mais de 30 dias; para guardar por mais tempo, aumente `cleanupPeriodDays` no `~/.claude/settings.json`.
+
+### Anotar sozinho onde parou
+
+```bash
+memoria.sh captura ligar      # só neste projeto; vem desligada
+memoria.sh captura desligar   # desliga e apaga o rascunho
+```
+
+No fim da sessão, um script anota a branch, os arquivos sem commit, o último commit e o caminho da conversa. Não guarda texto da conversa e não gasta token para gravar. A próxima sessão mostra esse rascunho como não aprovado. Só o último fica, e ele some depois de 14 dias ou quando o `agora.md` for mais novo.
+
+No agy, que não tem evento de fim de sessão, o rascunho é refeito a cada resposta terminada. Lá é preciso rodar `memoria.sh ligar agy` uma vez.
 
 ### Usar em outros agentes
 
@@ -134,7 +159,7 @@ As notas são as mesmas para todos. O Claude Code já vem ligado; para os outros
 ~/.claude/skills/playbook/scripts/memoria.sh ligar <arquivo> # qualquer agente com arquivo de instruções e terminal
 ```
 
-O comando acrescenta um trecho marcado ao arquivo de instruções do agente, sem mexer no resto. `desligar` tira. No Claude, um hook entrega a memória; nos outros, o agente é instruído a buscá-la e pode pedir permissão para rodar o script.
+O comando acrescenta um trecho marcado ao arquivo de instruções do agente, sem mexer no resto. No agy, também põe o hook da captura. `desligar` tira os dois. No Claude, um hook entrega a memória; nos outros, o agente é instruído a buscá-la e pode pedir permissão para rodar o script.
 
 O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global próprio.
 
@@ -142,38 +167,29 @@ O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global
 
 A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git, com as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
 
-### O básico do ai-memory
+### Usar o ai-memory no lugar da nossa memória
 
-O [ai-memory](https://github.com/akitaonrails/ai-memory) é opcional. É um servidor que roda na sua máquina e dá a mesma memória a vários agentes:
+A memória do playbook já resolve para um dev com poucos agentes. Se você quer mais automação ou divide a memória com um time, troque pelo [ai-memory](https://github.com/akitaonrails/ai-memory), um servidor que roda na sua máquina:
 
-1. **Captura:** hooks no Claude Code, no agy e em outros agentes registram o começo da sessão, seus pedidos e trechos do uso de ferramentas.
-2. **Guarda:** tudo fica em `~/.local/share/ai-memory`, num banco local e numa wiki em Markdown separada por projeto.
-3. **Devolve:** o agente consulta a memória pelas ferramentas MCP (`memory_query`, `memory_briefing`), e uma sessão nova recebe o handoff que a anterior deixou.
+| | Memória do playbook | ai-memory |
+|---|---|---|
+| Instalar | Já vem | À parte |
+| Notas | Markdown em `~/.playbook-memoria` | Wiki e banco em `~/.local/share/ai-memory` |
+| Captura | Só onde parou, se você ligar | Seus pedidos e trechos do uso de ferramentas |
+| Busca | `memoria.sh buscar` | `memory_query` ou `http://127.0.0.1:49374/web` |
 
-| Você quer | Faça |
-|---|---|
-| Capturar um projeto (no modo allowlist) | `ai-memory project init` na raiz dele |
-| Ver o que ele sabe | Pergunte "o que você lembra deste projeto?" ou abra `http://127.0.0.1:49374/web` |
-| Conferir se está capturando | `ai-memory doctor` |
-| Guardar uma regra ou decisão | `/playbook:lembrar` |
+**Como os dois trabalham juntos:** com o ai-memory conectado, `lembrar`, `handoff` e `aprender` passam a usar ele sozinhos, sem configurar nada no playbook. As regras e as skills continuam as nossas. O `memoria.sh buscar` também continua funcionando.
+
+**Para não duplicar:**
+
+- Rode `memoria.sh captura desligar` nos projetos em que o ai-memory captura.
+- As notas antigas não são copiadas. Peça ao agente para levar as que importam com o `lembrar` e depois apague a pasta do projeto em `~/.playbook-memoria`.
+- Confira com `memoria.sh status` qual está valendo.
 
 O que ele captura é pista, não regra: só vira regra do playbook pelo `/playbook:aprender`, com o seu ok.
 
 <details>
-<summary><b>Instalar e integrar o ai-memory ao playbook</b></summary>
-
-Quando o [ai-memory](https://github.com/akitaonrails/ai-memory) está instalado, ele assume o papel de **única memória persistente** (captura automática de sessões, busca híbrida, wiki por projeto, handoffs, lint e perfil global), enquanto o playbook cuida dos **padrões curados e aprovados por você** e do **refino evolutivo**:
-
-- **`ai-memory`** guarda sessões, `_rules/`, `decisions/`, `gotchas/`, `procedures/` e handoffs.
-- **`/playbook:lembrar`** grava direto no `ai-memory` (`memory_write_page`) quando o MCP está disponível e cai para `~/.playbook-memoria/` só quando não está — evitando duas memórias paralelas.
-- **`/playbook:handoff`** usa `memory_handoff_begin` / `memory_handoff_list` / `memory_handoff_accept` e gera `.handoff/handoff.md` como espelho portátil para agentes sem MCP.
-- **`/playbook:aprender`** lê correções da conversa, `rule_suggestion` do `memory_lint`, páginas `_rules/`/`gotchas/`/`decisions/` e `ai-memory profile review`. Cada item aprovado vira regra em `global/rules/` / `CLAUDE.md`, **guard automático** no projeto (quando verificável por código/teste) ou descarte — e a página de origem recebe `memory_feedback` (`helpful` / `stale`) para fechar o ciclo.
-
-Para travar o escopo do projeto (especialmente em clientes MCP estáticos como `--no-session-id`), copie [templates/ai-memory.toml.example](templates/ai-memory.toml.example) para `.ai-memory.toml` na raiz do repositório ou rode `ai-memory project init`. Confira o modo ativo em qualquer pasta com:
-
-```bash
-bash ~/.claude/skills/playbook/scripts/memoria.sh status
-```
+<summary><b>Instalar o ai-memory</b></summary>
 
 Por padrão ele captura todos os projetos. Para capturar só os que você marcar, [instale o binário](https://github.com/akitaonrails/ai-memory/blob/main/docs/install.md), rode `ai-memory init` e ajuste o `~/.local/share/ai-memory/config.toml` **antes** do `setup`. Se a chave ou a seção já existir, edite em vez de repetir:
 
@@ -194,6 +210,8 @@ ai-memory setup --agent claude-code --agent antigravity-cli --plan   # só mostr
 ai-memory setup --agent claude-code --agent antigravity-cli
 ai-memory project init             # em cada projeto que quiser capturar
 ```
+
+Reinicie os agentes e confira com `ai-memory doctor`. O modelo do marcador está em [templates/ai-memory.toml.example](templates/ai-memory.toml.example).
 
 </details>
 
@@ -249,22 +267,20 @@ flowchart LR
   I <-->|handoff| J
   I -->|trabalho feito| E["ensinar"]
   E -->|vale virar regra| C
-  I -.->|sessões| M["ai-memory (opcional)"]
-  J -.->|sessões| M
-  M -.->|pistas| C
+  I -->|fim da sessão| M["Sessões e rascunho"]
+  J --> M
+  M -->|buscar, onde parou| I
 
   classDef step fill:#1f2937,stroke:#768390,color:#ffffff
   classDef main fill:#9a3412,stroke:#768390,color:#ffffff
   classDef good fill:#166534,stroke:#768390,color:#ffffff
-  classDef opt fill:#1e3a8a,stroke:#768390,color:#ffffff,stroke-dasharray:4 3
   class A step
   class C,D,E main
-  class G,H,I,J good
-  class M opt
+  class G,H,I,J,M good
   linkStyle default stroke:#768390,stroke-width:2px,color:#ffffff
 ```
 
-O que você não aprova é descartado. A `ensinar` mostra onde o trabalho fugiu das regras. A linha tracejada só existe com o ai-memory instalado: ele guarda as sessões, e a nota do `lembrar` passa a ficar nele. As regras carregam no Claude Code; as notas do projeto, em qualquer agente que você ligar.
+O que você não aprova é descartado. A `ensinar` mostra onde o trabalho fugiu das regras. As sessões antigas voltam pela busca, e o rascunho de onde parou, se você ligar a captura. As regras carregam no Claude Code; as notas do projeto, em qualquer agente que você ligar.
 
 | Conteúdo | Lugar | Quando carrega |
 |---|---|---|
