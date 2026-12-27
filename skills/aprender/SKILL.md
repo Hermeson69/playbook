@@ -23,7 +23,7 @@ Se vier um assunto junto do comando, limite-se a ele: $ARGUMENTS
 
 | Situação | Destino |
 |---|---|
-| Só vale neste projeto | Descarta e sugere o `CLAUDE.md` do projeto |
+| Só vale neste projeto | Descarta e sugere `/playbook:lembrar` |
 | Já está no playbook | Descarta e cita `arquivo:linha` |
 | Contradiz uma regra existente | Propõe trocar a regra antiga e mostra as duas |
 | O linter ou o formatador já resolve | Descarta |
