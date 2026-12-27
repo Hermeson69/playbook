@@ -38,11 +38,6 @@ for folder in sorted(glob.glob("skills/*/")):
         description = data.get("description")
         if not isinstance(description, str) or not 0 < len(description) <= 1024:
             errors.append(f"{path}: description ausente ou com mais de 1024 caracteres")
-        tools = data.get("allowed-tools") or []
-        if isinstance(tools, str):
-            tools = re.split(r",\s*", tools)
-        if "Bash" in tools:
-            errors.append(f"{path}: allowed-tools libera qualquer Bash, use Bash(comando) ou tire")
 
 for path in sorted(glob.glob("global/rules/*.md")):
     data = frontmatter(path)

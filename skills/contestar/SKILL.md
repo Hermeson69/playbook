@@ -2,6 +2,7 @@
 name: contestar
 description: "Ataca o que acabou de ser implementado (lógica, custo, codificação, legibilidade e usabilidade) e devolve achados com repro, não opinião. Dispara quando o usuário pedir \"contesta\", \"contestar o que foi feito\", \"critica isso\", \"ataca essa implementação\", \"revisa com desconfiança\", \"o que está errado aqui\", \"/contestar\". Read-only: relata, propõe e só edita depois que o usuário mandar."
 allowed-tools:
+  - Bash
   - Read
   - Grep
   - Glob

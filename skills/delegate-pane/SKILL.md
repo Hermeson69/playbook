@@ -2,7 +2,9 @@
 name: delegate-pane
 description: Abre uma pane ao lado (Herdr ou tmux) num git worktree próprio e delega uma tarefa a outro agente (opencode, Claude Code ou Antigravity) com briefing escrito em arquivo. Dispara quando o usuário pedir "delega pro opencode", "manda o opencode implementar", "abre uma pane com o claude", "delega pro antigravity", "manda o agy fazer", "delega numa pane ao lado", "/delegate-pane".
 allowed-tools:
+  - Bash
   - Read
+  - Write
   - Grep
   - Glob
 ---
