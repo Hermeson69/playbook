@@ -14,8 +14,11 @@ Output is one ``path:line:side`` per line, plus a trailing summary on stderr.
 ``LEFT`` anchors a line the diff deleted.
 """
 
+import re
 import subprocess
 import sys
+
+HUNK = re.compile(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
 def diff_of(repo: str, pr: str) -> str:
@@ -44,6 +47,9 @@ def diff_of(repo: str, pr: str) -> str:
 def anchors(diff: str) -> list[tuple[str, int, str]]:
     """Extract every commentable anchor from a unified diff.
 
+    The hunk header says how many lines the hunk has, so a removed ``-- x``
+    (``--- x`` in the diff) is not mistaken for a file header.
+
     Args:
         diff (str): The raw unified diff.
 
@@ -53,38 +59,32 @@ def anchors(diff: str) -> list[tuple[str, int, str]]:
     found: list[tuple[str, int, str]] = []
     old_path = new_path = ""
     old_line = new_line = 0
+    old_left = new_left = 0
 
     for raw in diff.splitlines():
-        if raw.startswith("diff --git"):
-            old_path = new_path = ""
-            continue
-        if raw.startswith("--- "):
-            old_path = raw[6:] if raw.startswith("--- a/") else ""
-            continue
-        if raw.startswith("+++ "):
-            new_path = raw[6:] if raw.startswith("+++ b/") else ""
-            continue
-        if raw.startswith("@@"):
-            header = raw.split("@@")[1].strip()
-            old_part, new_part = header.split(" ")
-            old_line = int(old_part[1:].split(",")[0])
-            new_line = int(new_part[1:].split(",")[0])
-            continue
-        if not old_path and not new_path:
-            continue
-        if raw.startswith("+"):
-            if new_path:
+        if old_left > 0 or new_left > 0:
+            if raw.startswith("+"):
                 found.append((new_path, new_line, "RIGHT"))
-            new_line += 1
-        elif raw.startswith("-"):
-            if old_path:
+                new_line += 1
+                new_left -= 1
+            elif raw.startswith("-"):
                 found.append((old_path, old_line, "LEFT"))
-            old_line += 1
-        elif raw.startswith(" "):
-            if new_path:
+                old_line += 1
+                old_left -= 1
+            elif not raw.startswith("\\"):
                 found.append((new_path, new_line, "RIGHT"))
-            old_line += 1
-            new_line += 1
+                old_line += 1
+                new_line += 1
+                old_left -= 1
+                new_left -= 1
+        elif raw.startswith("--- "):
+            old_path = raw[6:] if raw.startswith("--- a/") else ""
+        elif raw.startswith("+++ "):
+            new_path = raw[6:] if raw.startswith("+++ b/") else ""
+        elif match := HUNK.match(raw):
+            old_line, new_line = int(match[1]), int(match[3])
+            old_left = int(match[2] or 1)
+            new_left = int(match[4] or 1)
 
     return found
 
