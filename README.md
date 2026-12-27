@@ -78,9 +78,11 @@ Cada arquivo entra no contexto só quando o Claude abre um arquivo que combina.
 
 | Regra | Carrega em |
 |---|---|
-| `typescript` | `.ts` e `.tsx` |
+| `typescript` | `.ts` e `.tsx` (sufixos `Record`/`Schema`, `env` centralizado, tipos estritos) |
 | `react-native` | Rotas, features e estilos de app Expo |
-| `react-web` | Páginas e componentes React, com Tailwind e acessibilidade |
+| `react-web` | Páginas e componentes React, Tailwind, acessibilidade e verificação visual |
+| `pwa` | Stack PWA (React + Vite, routers, storage tipado, tokens e Service Worker) |
+| `flutter` | Apps Flutter (`.dart`, `pubspec.yaml` e locales com `AppLocalizations`) |
 | `animation` | Componentes web e hooks com GSAP, Lenis ou Three.js |
 | `express` | Rotas, controllers, services, schemas e layout de referência Express 5 |
 | `drizzle` | Schema, repositories e migrations |
