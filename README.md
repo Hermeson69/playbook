@@ -94,6 +94,7 @@ Cada arquivo entra no contexto só quando o Claude abre um arquivo que combina.
 | `django` | CBVs, OO e `querysets.py` como repository em projetos Django/DRF |
 | `packages-and-docs` | Pacotes publicados, `make publish`/`docs-deploy`, smoke `python -I` e README de SDK |
 | `dependencies` | Depender vs implementar, leitura da fonte de libs base, pins e issues em SDKs próprios |
+| `workflow-and-review` | Causa raiz, worktrees, arquivos lineares, code review, comentários inline e verificação de achados |
 | `docker` | `Dockerfile` e compose (incluindo profiles multiambiente) |
 | `github-actions` | Workflows e `eas.json`, com build de iOS e Android |
 
