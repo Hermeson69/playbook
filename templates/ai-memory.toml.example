@@ -1,0 +1,24 @@
+# Copie para `.ai-memory.toml` na raiz do projeto (ou rode `ai-memory project init`).
+# Garante escopo determinístico para hooks e clientes MCP estáticos (--no-session-id).
+workspace = "default"
+project = "dono-do-repo-nome-do-repo"
+
+[capture]
+ignore_paths = [
+  "node_modules/**",
+  ".venv/**",
+  "dist/**",
+  "build/**",
+  "target/**",
+]
+
+[briefing]
+# Injeta um snapshot curto ao abrir sessões novas.
+# Ajuste para false se preferir consultar sob demanda com memory_briefing.
+on_session_start = true
+
+[profile]
+# Contribui com hábitos repetidos entre projetos para o perfil global.
+# O /playbook:aprender continua exigindo aprovação antes de virar regra.
+contribute = true
+consume = true

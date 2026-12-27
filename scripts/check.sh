@@ -112,4 +112,8 @@ cmp -s "$regras" "$tmp/antes.md" || falha "desligar mudou o resto do arquivo"
 ! "$mem" ligar inexistente 2>/dev/null || falha "aceitou agente desconhecido"
 "$mem" ligar codex >/dev/null
 [[ -s "$tmp/.codex/AGENTS.md" ]] || falha "ligar codex não criou o arquivo"
+"$mem" status | grep -qF "Backend recomendado:" || falha "status sem backend recomendado"
+touch "$tmp/a b/app/.ai-memory.toml"
+"$mem" inicio | grep -qF ".ai-memory.toml" || falha "inicio não avisou sobre marcador .ai-memory.toml"
+rm -f "$tmp/a b/app/.ai-memory.toml"
 echo "Memória: ok"
