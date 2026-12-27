@@ -92,6 +92,32 @@ O que vale em toda conversa, como estilo de resposta, commits e pull requests, f
 
 O playbook guarda **regras**. Para o **estado do trabalho**, a skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta. Sem serviço nem captura automática.
 
+### Opcional: ai-memory
+
+O [ai-memory](https://github.com/akitaonrails/ai-memory) captura as sessões por hooks e entrega o contexto ao próximo agente sozinho. O `install.sh` não instala nem depende dele.
+
+Esta configuração só captura os projetos que você marcar e não injeta preferência que você não aprovou. Depois de [instalar o binário](https://github.com/akitaonrails/ai-memory/blob/main/docs/install.md), rode `ai-memory init` e ajuste o `~/.local/share/ai-memory/config.toml`. Se a chave ou a seção já existir, edite em vez de repetir:
+
+```toml
+# no topo, antes de qualquer [seção]
+embedding_provider = "none"        # sem baixar o modelo de busca
+
+[profile]
+inject_on_session_start = false    # preferência só vira regra pelo /playbook:aprender
+```
+
+Ligue os hooks em modo allowlist **antes** do `setup`:
+
+```bash
+ai-memory install-hooks --agent claude-code --apply --capture-mode allowlist
+ai-memory install-hooks --agent antigravity --apply --capture-mode allowlist
+ai-memory setup --agent claude-code --agent antigravity --plan   # só mostra
+ai-memory setup --agent claude-code --agent antigravity
+touch .ai-memory.toml              # em cada projeto que quiser capturar
+```
+
+Com ele instalado, o `/playbook:aprender` também lê o `ai-memory profile review`. Nada é gravado sem o seu ok. Para remover: `ai-memory uninstall --apply`.
+
 ## Como funciona
 
 ```mermaid
