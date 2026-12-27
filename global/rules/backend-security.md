@@ -1,8 +1,10 @@
 ---
 paths:
-  - "src/**/*.{py,ts}"
-  - "app/**/*.{py,ts}"
-  - "**/*{auth,permission,guard,security,log,audit,push,notif,admin}*.{py,ts}"
+  - "src/**/*.py"
+  - "app/**/*.py"
+  - "**/*{auth,permission,guard,security,log,audit,push,notif,admin}*.py"
+  - "**/*.{controller,service,repository,routes,route,middleware}.ts"
+  - "src/middlewares/**/*.ts"
 ---
 # Segurança, autorização, privacidade e logs
 Regras para APIs e serviços backend. O que o projeto já usa vence estas regras.

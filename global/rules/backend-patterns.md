@@ -1,12 +1,13 @@
 ---
 paths:
-  - "src/**/*.{py,ts}"
-  - "app/**/*.{py,ts}"
+  - "src/**/*.py"
+  - "app/**/*.py"
+  - "**/*.{controller,service,repository,routes,route}.ts"
   - "tasks/**/*.py"
   - "queue/**/*.py"
   - "scripts/**/*.py"
   - "**/webhook*.{py,ts}"
-  - "**/payment*.{py,ts}"
+  - "**/payment*.py"
 ---
 # Padrões transacionais, integrações e filas
 Regras de arquitetura de domínio e confiabilidade para backends. O que o projeto já usa vence estas regras.
