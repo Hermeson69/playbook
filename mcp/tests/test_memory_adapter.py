@@ -105,3 +105,46 @@ def test_save_falls_back_to_local_markdown_on_remote_failure(tmp_path: Path) -> 
     content = (notes_dir / "negocio.md").read_text(encoding="utf-8")
     assert "## Pedido pago não cancela" in content
     assert "Cancelamento exige estorno manual." in content
+
+
+def test_run_memoria_sh_distinguishes_failure_from_empty_output(tmp_path: Path) -> None:
+    """Devolve None quando falha e string vazia quando passa sem saída."""
+    missing = str(tmp_path / "sem-ai-memory")
+    scope = _make_scope(tmp_path, workspace=None, project=None)
+
+    def ok_empty(cmd: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(cmd, 0, stdout="  \n", stderr="")
+
+    def fail_cmd(cmd: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="erro")
+
+    assert MemoryAdapter(_make_config(tmp_path, missing), runner=ok_empty).run_memoria_sh(scope, ["salvar", "x"]) == ""
+    assert MemoryAdapter(_make_config(tmp_path, missing), runner=fail_cmd).run_memoria_sh(scope, ["salvar", "x"]) is None
+
+
+def test_save_reports_warning_when_salvar_fails_and_omits_on_success(tmp_path: Path) -> None:
+    """Se memoria.sh salvar falhar, mantém saved True e path, com commit None e warning."""
+    missing = str(tmp_path / "sem-ai-memory")
+    notes_dir = tmp_path / "notas-locais"
+    salvar_rc = 1
+
+    def runner(cmd: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess[str]:
+        if "pasta" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, stdout=str(notes_dir), stderr="")
+        if "salvar" in cmd:
+            return subprocess.CompletedProcess(cmd, salvar_rc, stdout="", stderr="falha git")
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    adapter = MemoryAdapter(_make_config(tmp_path, missing), runner=runner)
+    failed = adapter.save(_make_scope(tmp_path), "decision", "Usar Postgres", "Melhor para JSONB.")
+    assert failed["saved"] is True
+    assert failed["path"] == str(notes_dir / "decisoes.md")
+    assert Path(failed["path"]).is_file()
+    assert failed["commit"] is None
+    assert "warning" in failed and "versionada" in failed["warning"]
+
+    salvar_rc = 0
+    ok = adapter.save(_make_scope(tmp_path), "decision", "Usar Redis", "Para cache.")
+    assert ok["saved"] is True
+    assert ok["commit"] == ""
+    assert "warning" not in ok
