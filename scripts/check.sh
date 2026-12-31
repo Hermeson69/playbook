@@ -202,3 +202,76 @@ for i in $(seq 12); do for _ in $(seq 12); do fala user "$app" 1 "$longa"; done 
 (("$("$mem" buscar palavra | wc -m)" <= 1800)) || falha "lista passou do teto"
 (("$("$mem" buscar palavra --sessao e1- | wc -m)" <= 4400)) || falha "detalhe passou do teto"
 echo "Busca: ok"
+
+# Brain: valida suporte a CLAUDE.md/AGENTS.md e detecção de erro.
+validador="$(dirname "$mem")/../skills/brain-generator/scripts/validar_brain.py"
+python3 -m py_compile "$validador"
+bdir="$tmp/brain-teste"
+mkdir -p "$bdir/brain"
+printf '# Projeto\nConsulte `brain/index.md`.\n' > "$bdir/CLAUDE.md"
+cat > "$bdir/brain/index.md" <<'MD'
+# Teste: Brain
+> Projeto de teste.
+
+Tipo: software · Nível: enxuto · Versão: v1 (2026-12-31) · Pendências bloqueantes: nenhuma
+
+## Roteiro
+| Se a tarefa é... | Leia | Não precisa ler |
+|---|---|---|
+| Implementar | [spec.md](spec.md) e [tarefas.md](tarefas.md) | [decisoes.md](decisoes.md) |
+
+## Requisitos
+| ID | Título |
+|---|---|
+| RF-001 | Cadastro |
+
+## Arquivos
+[principios.md](principios.md) · [spec.md](spec.md) · [tarefas.md](tarefas.md) · [decisoes.md](decisoes.md)
+MD
+cat > "$bdir/brain/principios.md" <<'MD'
+# Princípios
+
+## Nunca
+- P-101: Nunca apagar dados sem backup. Imposta por: teste automatizado.
+MD
+cat > "$bdir/brain/spec.md" <<'MD'
+# Spec
+
+## Requisitos funcionais
+
+### RF-001: Cadastro
+- Descrição: usuário cria conta.
+- Aceite: Quando o usuário enviar e-mail válido, o sistema deve criar a conta.
+- Fonte: S-001 p.1
+- Status: ativo
+
+## Fora de escopo
+- Login social. Fonte: D-001
+MD
+cat > "$bdir/brain/tarefas.md" <<'MD'
+# Tarefas ativas
+- [ ] T-001: Criar cadastro (atende: RF-001) · pronto quando: teste passar
+MD
+cat > "$bdir/brain/decisoes.md" <<'MD'
+# Decisões e pendências
+
+## Decisões
+| ID | Data | Decisão | Origem / motivo |
+|---|---|---|---|
+| D-001 | 2026-12-31 | Sem login social | Escopo inicial |
+
+## Pendências
+| ID | Pergunta | Impacto | Bloqueia? | Aberta em | Status |
+|---|---|---|---|---|---|
+
+## Fontes
+| ID | Arquivo / link | Tipo | Observação |
+|---|---|---|---|
+| S-001 | briefing.pdf | PDF | ok |
+MD
+out_brain="$(python3 "$validador" "$bdir/brain" --nivel enxuto)"
+grep -qF "CLAUDE.md" <<< "$out_brain" || { echo "ERRO brain: não detectou CLAUDE.md" >&2; exit 1; }
+grep -qF "OK: sem erros (0 aviso(s))." <<< "$out_brain" || { echo "ERRO brain: $out_brain" >&2; exit 1; }
+printf '\nReferência quebrada: RF-999\n' >> "$bdir/brain/tarefas.md"
+! python3 "$validador" "$bdir/brain" --nivel enxuto >/dev/null || { echo "ERRO brain: aceitou ID inexistente" >&2; exit 1; }
+echo "Brain: ok"
