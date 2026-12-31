@@ -23,17 +23,19 @@ Pedido: $ARGUMENTS
 
 ```bash
 mem=~/.claude/skills/playbook/scripts/memoria.sh
-bash "$mem" inicio
-agora="$(bash "$mem" pasta)/agora.md"
-if [ -s "$agora" ]; then
-  git log --oneline --since="$(date -r "$agora" '+%Y-%m-%d %H:%M:%S')"
+if [ -f "$mem" ]; then
+  bash "$mem" inicio
+  agora="$(bash "$mem" pasta)/agora.md"
+  if [ -s "$agora" ]; then
+    git log --oneline --since="$(date -r "$agora" '+%Y-%m-%d %H:%M:%S')"
+  fi
 fi
 git status --short
 git diff --stat HEAD
 ```
 
-- O `agora.md` diz onde parou. Se ele e o código discordarem, vale o código. Sem ele, siga só com o git, sem avisar.
-- Abra a nota do índice que sirva à tarefa. Com `ai-memory`, rode também `memory_briefing` e `memory_query` pelo assunto.
+- O `agora.md` diz onde parou. Se ele e o código discordarem, vale o código. Sem o `memoria.sh` ou sem `agora.md`, siga só com o git, sem avisar.
+- O índice é o que `memoria.sh inicio` imprime; abra a nota dali que sirva à tarefa. Com `ai-memory`, rode também `memory_briefing` e `memory_query` pelo assunto.
 - Não altere o `agora.md` aqui: quem grava é o `/playbook:lembrar`.
 
 ## Passar
