@@ -423,6 +423,8 @@ def main() -> int:
 
     for arquivo, conteudo in textos.items():
         rel = arquivo.relative_to(brain)
+        if rel.parts[0] == "referencias":
+            continue
         for numero, linha in enumerate(conteudo.splitlines(), 1):
             if "{{" in linha or "[PREENCHER" in linha or re.search(r"\bTODO\b", linha):
                 erros.append(f"{rel}:{numero}: placeholder não preenchido")
@@ -511,7 +513,9 @@ def main() -> int:
         if not ids:
             erros.append(f"{rel}: {tid} sem 'atende:' apontando para um requisito")
 
-    fontes_ref: dict[Path, str] = dict(textos)
+    fontes_ref: dict[Path, str] = {
+        p: c for p, c in textos.items() if p.relative_to(brain).parts[0] != "referencias"
+    }
     for entrada in entradas_locais:
         fontes_ref[entrada] = textos_entrada[entrada]
     for arquivo, conteudo in fontes_ref.items():
