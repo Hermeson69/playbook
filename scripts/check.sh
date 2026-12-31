@@ -272,6 +272,11 @@ MD
 out_brain="$(python3 "$validador" "$bdir/brain" --nivel enxuto)"
 grep -qF "CLAUDE.md" <<< "$out_brain" || { echo "ERRO brain: não detectou CLAUDE.md" >&2; exit 1; }
 grep -qF "OK: sem erros (0 aviso(s))." <<< "$out_brain" || { echo "ERRO brain: $out_brain" >&2; exit 1; }
+sed 's/\[ \]/[-]/' "$bdir/brain/tarefas.md" > "$bdir/brain/tarefas.tmp" && mv "$bdir/brain/tarefas.tmp" "$bdir/brain/tarefas.md"
+! out_desc="$(python3 "$validador" "$bdir/brain" --nivel enxuto 2>&1)" || { echo "ERRO brain: tarefa descartada cobriu RF-001" >&2; exit 1; }
+grep -qF "nenhuma tarefa o atende" <<< "$out_desc" || { echo "ERRO brain: erro inesperado: $out_desc" >&2; exit 1; }
+sed 's/\[-\]/[x]/' "$bdir/brain/tarefas.md" > "$bdir/brain/tarefas.tmp" && mv "$bdir/brain/tarefas.tmp" "$bdir/brain/tarefas.md"
+python3 "$validador" "$bdir/brain" --nivel enxuto | grep -qF "OK: sem erros" || { echo "ERRO brain: [x] deixou de cobrir RF-001" >&2; exit 1; }
 printf '\nReferência quebrada: RF-999\n' >> "$bdir/brain/tarefas.md"
 ! python3 "$validador" "$bdir/brain" --nivel enxuto >/dev/null || { echo "ERRO brain: aceitou ID inexistente" >&2; exit 1; }
 echo "Brain: ok"
