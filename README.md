@@ -66,6 +66,7 @@ Peça do seu jeito. Não precisa citar o nome da skill.
 | **`git-pr`** | "abre o PR" | Template de PR em PT-BR, keyword `Closes #N` em inglês e fallback REST do `gh` e limpeza da branch depois do merge |
 | **`contestar`** | "contesta o que foi feito" | Ataque read-only em 5 eixos (lógica, custo, código, legibilidade, usabilidade) com repro |
 | **`detail-issue`** | "detalha a issue #42" | Especificação ancorada em `arquivo:linha` com passos e critérios de aceite |
+| **`brain-generator`** | "gera o brain desse projeto" | Spec SDD em `brain/` versionada no git, com IDs rastreáveis, aceite EARS e validação por script |
 | **`pr-comment`** | "posta os comentários no PR" | Review agrupada com comentários inline ancorados só em linhas válidas do diff |
 | **`delegate-pane`** | "delega pro opencode numa pane" | Worktree isolado, briefing `.agent-task.md` e agente iniciado em Herdr ou tmux |
 | **`read-pane`** | "vê como está a pane ao lado" | Leitura read-only de outra pane ou agente em Herdr/tmux |
