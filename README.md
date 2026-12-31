@@ -253,6 +253,15 @@ Sem ele, `lembrar` e `handoff` voltam a usar as notas locais e o `.handoff/hando
 
 </details>
 
+### Servidor MCP unificado (opcional)
+
+Em [`mcp/`](mcp/README.md) há um gateway MCP (`playbook-mcp`) em Python + `uv` que coloca **playbook**, **`brain/`** e **`ai-memory`** (com fallback silencioso para `memoria.sh`) atrás de **8 ferramentas orientadas à linguagem natural**: `context_brief`, `playbook_consult`, `brain_inspect`, `memory_search`, `memory_save` (dry-run até aprovação), `handoff` (dry-run até aprovação), `learn_review` e `stack_status`.
+
+```bash
+uv sync --directory mcp
+claude mcp add playbook -- uv run --directory ~/Projetos/playbook/mcp playbook-mcp
+```
+
 ## Como funciona
 
 ```mermaid
