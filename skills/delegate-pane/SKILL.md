@@ -26,7 +26,7 @@ else echo none; fi
 
 ## 2. Abra e envie
 
-Um agente por vez, na pasta do projeto. Em paralelo, um worktree por agente (`git worktree add --no-track -b <branch> ../<repo>-<slug> origin/<base>`).
+Um agente por vez, na pasta do projeto. Em paralelo, um worktree por agente (`git worktree add --no-track -b <tipo>/<slug> ../<repo>-<slug> origin/<base>`).
 
 **hc** (sintaxe completa: `hc --skill` e `herdr-app --skill`). Uma chamada por bloco (`tab.new` devolve JSON; `<t>` é o campo `terminal`):
 
@@ -51,7 +51,7 @@ hc read <t> --lines 100
 ```
 
 - Um `hc wait` por chamada, sem laço nem `sleep`. Ele volta com `idle`, `blocked` ou por tempo.
-- `blocked` é pedido de permissão: leia a tela, confira qual opção está marcada e aprove só uma vez (nunca "sempre permitir") com `hc keys <t>` só no que o plano cobre; o resto, pergunte ao usuário.
+- `blocked` é pedido de permissão: leia a tela, confira qual opção está marcada e aprove só uma vez (nunca "sempre permitir") com `hc keys <t>` só no que o plano cobre; o resto, pergunte ao usuário. Se a tela esconder parte do comando ("lines hidden"), recuse e peça para o agente gravar o script num arquivo temporário para ler antes; nunca aprove o que não dá para ler.
 - "Interrupted" na tela ou aba fechada sem você ter feito isso: foi o usuário. Pare e pergunte.
 
 **herdr:** `herdr pane split --current --direction right --cwd <pasta> --no-focus`, `herdr agent start <nome> --kind <agente> --pane <id>` e `herdr agent prompt <nome> "<texto>" --wait --timeout 60000`.

@@ -40,7 +40,7 @@ git diff --stat HEAD
 
 ## Passar
 
-1. **Branch:** nova, a partir da base atualizada, nunca na principal. Mudança do usuário sem commit: avise e não misture. Worktree só para trabalho em paralelo ou se o usuário pedir.
+1. **Branch:** nova, a partir da base atualizada, nunca na principal, uma por tarefa ou issue (sem juntar várias numa genérica). Nome no padrão do repo ou, sem um, `<tipo>/<slug>` (`feat/`, `fix/`, `ref/`, `docs/`) com slug curto em inglês dizendo o que muda. Mudança do usuário sem commit: avise e não misture. Worktree só para trabalho em paralelo ou se o usuário pedir.
 2. **Plano:** entrega maior tem design aprovado antes. O plano fica onde o projeto já guarda os dele, dividido em tarefas.
 3. **Texto:** uma tarefa por vez, no modelo abaixo, só com fato verificado.
 4. **Canal:** aba ou pane (skill `delegate-pane`); sem isso, um bloco de código para o usuário colar.
