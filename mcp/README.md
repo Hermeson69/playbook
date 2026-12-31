@@ -24,7 +24,7 @@ Servidor MCP unificado (gateway único em `stdio`) que interliga **playbook** (r
 5. Memória viva do projeto (tratada como dado histórico não confiável)
 6. Playbook (regras e skills globais)
 
-Quando o `ai-memory` não está instalado ou não responde, o gateway cai automaticamente para `memoria.sh` e `.handoff/handoff.md` sem emitir aviso de ausência.
+Quando o `ai-memory` não está instalado ou não responde, o gateway cai automaticamente para `memoria.sh`, sem emitir aviso de ausência. O `handoff` nunca grava arquivo no projeto: devolve `prompt`, pronto para enviar por qualquer canal.
 
 Regras globais (`category="global_rule"`) nunca são gravadas diretamente: `memory_save` redireciona para `/playbook:aprender`.
 
@@ -40,7 +40,7 @@ uv run --directory mcp playbook-mcp
 
 ```bash
 # Claude Code
-claude mcp add playbook -- uv run --directory ~/Projetos/playbook/mcp playbook-mcp
+claude mcp add playbook -- uv run --frozen --directory ~/Projetos/playbook/mcp playbook-mcp
 ```
 
 Para clientes com configuração JSON (ex.: `agy`, Codex, OpenCode):
@@ -50,7 +50,7 @@ Para clientes com configuração JSON (ex.: `agy`, Codex, OpenCode):
   "mcpServers": {
     "playbook": {
       "command": "uv",
-      "args": ["run", "--directory", "/caminho/para/playbook/mcp", "playbook-mcp"]
+      "args": ["run", "--frozen", "--directory", "/caminho/para/playbook/mcp", "playbook-mcp"]
     }
   }
 }

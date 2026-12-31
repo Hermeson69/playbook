@@ -1,6 +1,6 @@
 ---
 name: delegate-pane
-description: Abre uma pane ao lado (Herdr ou tmux) num git worktree próprio e delega uma tarefa a outro agente (opencode, Claude Code ou Antigravity) com briefing escrito em arquivo. Dispara quando o usuário pedir "delega pro opencode", "manda o opencode implementar", "abre uma pane com o claude", "delega pro antigravity", "manda o agy fazer", "delega numa pane ao lado", "/delegate-pane".
+description: Abre uma aba ou pane ao lado (Herdr ou tmux) e entrega uma tarefa a outro agente (opencode, Claude Code ou Antigravity), direto pelo terminal. Dispara quando o usuário pedir "delega pro opencode", "manda o opencode implementar", "abre uma pane com o claude", "delega pro antigravity", "manda o agy fazer", "delega numa pane ao lado", "/delegate-pane".
 allowed-tools:
   - Bash
   - Read
@@ -11,71 +11,41 @@ allowed-tools:
 
 # delegate-pane
 
-Entrega uma tarefa a outro agente rodando em uma pane ao lado, em um `git worktree` isolado. Prosa ao usuário em PT-BR.
+Só o transporte. Papéis, branch, plano, texto da tarefa, permissões, revisão e commit: leia e siga `~/.claude/skills/playbook/skills/handoff/SKILL.md`. Prosa ao usuário em PT-BR.
 
-## 1. Detecte o multiplexer
-
-```bash
-test "${HERDR_ENV:-}" = 1 && echo herdr || { test -n "${TMUX:-}" && echo tmux; } || echo none
-```
-
-- `herdr`: caminho preferido.
-- `tmux`: caminho alternativo.
-- `none`: avise e ofereça criar sessão tmux destacada ou entregar o comando pronto.
-
-Confira se o binário do agente existe (`which opencode`, `which claude`, `which agy`). Se faltar, pare e avise.
-
-## 2. Crie um worktree próprio (obrigatório)
-
-Nunca delegue na árvore compartilhada da sessão atual:
+## 1. Detecte o terminal
 
 ```bash
-git fetch -q origin
-git worktree add -b <tipo>/<slug> ../<repo>-<slug> origin/<base>
-git -C ../<repo>-<slug> branch --unset-upstream
+if [ -n "${HC_TERMINAL_ID:-}" ]; then echo hc
+elif [ "${HERDR_ENV:-}" = 1 ]; then echo herdr
+elif [ -n "${TMUX:-}" ]; then echo tmux
+else echo none; fi
 ```
 
-- `--unset-upstream` evita que um `git push` sem destino caia direto na branch base.
-- Se a suíte precisar de `.env`, copie manualmente e avise o usuário.
-- Para `agy` em repositório com `.claude/skills/`, crie `<worktree>/.agents/skills.json` apontando para `.claude/skills` e adicione `.agents/` em `info/exclude`.
+`hc` é o Herdr atual; `herdr`, o antigo. Com `none`, entregue o texto para colar. Confira se o agente existe (`command -v agy`); se faltar, pare e avise.
 
-## 3. Escreva o briefing em arquivo
+## 2. Abra e envie
 
-Salve `<worktree>/.agent-task.md` e exclua do git via `info/exclude`:
+Um agente por vez, na pasta do projeto. Em paralelo, um worktree por agente (`git worktree add --no-track -b <branch> ../<repo>-<slug> origin/<base>`).
+
+**hc** (sintaxe completa: `hc --skill` e `herdr-app --skill`):
 
 ```bash
-grep -qxF ".agent-task.md" "$(git rev-parse --git-common-dir)/info/exclude" \
-  || echo ".agent-task.md" >> "$(git rev-parse --git-common-dir)/info/exclude"
+herdr-app do tab.new --name <nome> --folder <pasta> --argv '["agy"]' --focus false  # devolve o terminal
+hc wait <t> --timeout 60
+hc send <t> "<texto da tarefa>"
+hc wait <t>
+hc read <t> --lines 100
 ```
 
-Inclua no briefing:
-1. Contexto (worktree, branch, base, arquivos/docs/issue a ler).
-2. Escopo e fora de escopo explícitos.
-3. O que implementar (`arquivo:linha`, símbolos e decisões já tomadas).
-4. Regras do repositório que mais impactam (estilo, camadas, testes, migrations).
-5. Comandos exatos de validação antes de commitar.
-6. Commits esperados e limite: não fazer push nem abrir PR sem pedido explícito.
-7. Resumo final esperado.
+- Um `hc wait` por chamada, sem laço nem `sleep`. Ele volta com `idle`, `blocked` ou por tempo.
+- `blocked` é pedido de permissão: leia a tela e, se o plano cobre, responda com `hc keys <t> enter`.
+- "Interrupted" na tela ou aba fechada sem você ter feito isso: foi o usuário. Pare e pergunte.
 
-## 4. Inicie o agente na pane
+**herdr:** `herdr pane split --current --direction right --cwd <pasta> --no-focus`, `herdr agent start <nome> --kind <agente> --pane <id>` e `herdr agent prompt <nome> "<texto>" --wait --timeout 60000`.
 
-**Herdr:**
-```bash
-herdr pane split --current --direction right --cwd <worktree> --no-focus
-herdr agent start <nome> --kind <opencode|claude|agy> --pane <pane-id>
-herdr agent prompt <nome> "Leia o arquivo .agent-task.md na raiz deste diretório e execute a tarefa descrita nele, do início ao fim." --wait --timeout 60000
-```
+**tmux:** `tmux split-window -h -d -c <pasta> -P -F '#{pane_id}' <agente>`; com o agente pronto, `tmux send-keys -t <id> -l "<texto>"` e `tmux send-keys -t <id> Enter`. Leia com `tmux capture-pane -p -J -t <id> -S -200`.
 
-Não passe flags que pulem aprovação sem pedido explícito. Se o agente ficar `agent_not_ready` ou `blocked`, leia a saída e pergunte ao usuário antes de responder.
+## 3. Feche
 
-**tmux:**
-```bash
-tmux split-window -h -d -c <worktree> -P -F '#{pane_id}'
-tmux send-keys -t <pane-id> '<agente> "Leia o arquivo .agent-task.md na raiz deste diretório e execute a tarefa descrita nele, do início ao fim."' Enter
-```
-
-## 5. Acompanhamento e limpeza
-
-- Acompanhe sem polling curto (`herdr agent wait` em background ou `tmux capture-pane`).
-- Ao terminar, revise o diff (`git -C <worktree> diff origin/<base>..`), rode os testes você mesmo e só então ofereça PR.
-- Não feche pane nem remova worktree sem confirmação; após merge/descarte, ofereça remover worktree e apagar a branch pelo nome exato.
+Não feche aba nem remova worktree sem ok do usuário. Depois do merge, ofereça remover o worktree e apagar a branch pelo nome exato.
