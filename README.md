@@ -59,7 +59,7 @@ Peça do seu jeito. Não precisa citar o nome da skill.
 | **`api-endpoint`** | "preciso de um CRUD de pedidos" | Módulo em camadas no Express ou FastAPI, validação, erros, paginação e documentação |
 | **`drizzle-migration`** | "renomeia a coluna phone" | Schema e usos atualizados, com aviso antes de qualquer passo que apague dados |
 | **`lembrar`** | "guarda essa regra do negócio", "como a gente resolveu X?" | Nota do projeto para você aprovar, ou o trecho da sessão antiga que responde |
-| **`handoff`** | "passa isso pro agy" | Um `.handoff/handoff.md` com estado, decisões e próximos passos, o prompt para colar e a revisão na volta |
+| **`handoff`** | "passa isso pro agy" | O texto da tarefa enviado direto ao agente, com estado, decisões e limites, e a revisão na volta |
 | **`aprender`** | `/playbook:aprender` | Lista de regras novas para você aprovar, sem repetir as que já existem |
 | **`ensinar`** | "me ensina o que você fez fora do padrão" | Cada desvio com a regra (`arquivo:linha`), o porquê e o jeito certo, sem alterar nada |
 | **`commit`** | "commita isso" | Agrupa o diff em commits lógicos no padrão do repo e pede aprovação antes de executar |
@@ -68,7 +68,7 @@ Peça do seu jeito. Não precisa citar o nome da skill.
 | **`detail-issue`** | "detalha a issue #42" | Especificação ancorada em `arquivo:linha` com passos e critérios de aceite |
 | **`brain-generator`** | "gera o brain desse projeto" | Spec SDD em `brain/` versionada no git, com IDs rastreáveis, aceite EARS e validação por script |
 | **`pr-comment`** | "posta os comentários no PR" | Review agrupada com comentários inline ancorados só em linhas válidas do diff |
-| **`delegate-pane`** | "delega pro opencode numa pane" | Worktree isolado, briefing `.agent-task.md` e agente iniciado em Herdr ou tmux |
+| **`delegate-pane`** | "delega pro opencode numa pane" | Agente aberto numa aba do Herdr ou pane do tmux, com a tarefa enviada direto |
 | **`read-pane`** | "vê como está a pane ao lado" | Leitura read-only de outra pane ou agente em Herdr/tmux |
 
 ### O que muda na prática
@@ -166,7 +166,14 @@ O OpenCode deixa de ler o `~/.claude/CLAUDE.md` quando tem um `AGENTS.md` global
 
 ### Passar para outro agente
 
-A skill `handoff` escreve um `.handoff/handoff.md` na raiz do projeto, fora do git. Antes, lê sozinha o `agora.md` e o que mudou no git desde que ele foi salvo, e leva as notas que servem à tarefa. O outro agente lê, executa e preenche o "Retorno"; o Claude confere o diff na volta.
+A skill `handoff` monta o texto da tarefa e envia direto, por uma aba do Herdr, pane do tmux ou bloco para colar. Nenhum arquivo é criado no projeto. Antes, ela lê sozinha o `agora.md` e o que mudou no git. Com o ai-memory, o handoff também fica guardado para outra sessão.
+
+O modelo é o mesmo em qualquer projeto:
+
+1. O Claude planeja, numa branch nova, e divide em tarefas.
+2. O outro agente escreve o código de uma tarefa e para, sem commitar.
+3. O Claude lê o diff, roda as checagens leves e devolve o que falhou ou faz um commit pequeno.
+4. Push, PR e merge são seus.
 
 ### Usar o ai-memory no lugar da nossa memória
 
@@ -249,7 +256,7 @@ Reinicie os agentes e confira com `ai-memory doctor`. O modelo do marcador está
 
 Para só parar por um tempo, sem remover: `systemctl --user disable --now ai-memory`. Para voltar: `systemctl --user enable --now ai-memory`.
 
-Sem ele, `lembrar` e `handoff` voltam a usar as notas locais e o `.handoff/handoff.md`. As notas gravadas no ai-memory não são copiadas para lá.
+Sem ele, `lembrar` e `handoff` voltam a usar as notas locais. As notas gravadas no ai-memory não são copiadas para lá.
 
 </details>
 
@@ -259,7 +266,8 @@ Em [`mcp/`](mcp/README.md) há um gateway MCP (`playbook-mcp`) em Python + `uv` 
 
 ```bash
 uv sync --directory mcp
-claude mcp add playbook -- uv run --directory ~/Projetos/playbook/mcp playbook-mcp
+claude mcp add playbook -- uv run --frozen --directory ~/Projetos/playbook/mcp playbook-mcp
+agy mcp add playbook -- uv run --frozen --directory ~/Projetos/playbook/mcp playbook-mcp
 ```
 
 ## Como funciona
@@ -299,7 +307,7 @@ O que você não aprova é descartado. A `ensinar` mostra onde o trabalho fugiu 
 | Passo a passo de uma tarefa | `skills/` | Quando o pedido combina |
 | Só existe em um projeto | `CLAUDE.md` do projeto | Naquele projeto |
 | Memória de um projeto | `~/.playbook-memoria/` | Onde parou e os títulos, ao abrir a sessão; a nota, quando servir |
-| Tarefa passada a outro agente | `.handoff/handoff.md` do projeto | Ao passar ou retomar |
+| Tarefa passada a outro agente | Direto no agente; no ai-memory, se você usa | Ao passar ou retomar |
 
 ## Personalizar
 

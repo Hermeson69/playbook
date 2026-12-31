@@ -333,6 +333,8 @@ class MemoryAdapter:
         note_path = notes_dir / local_file
         existing = note_path.read_text(encoding="utf-8").rstrip() if note_path.is_file() else ""
         entry = f"## {title.strip()}\n{content.strip()}"
+        if re.search(rf"^{re.escape(entry)}\s*(?=^## |\Z)", existing, re.MULTILINE):
+            return {"saved": True, "unchanged": True, "backend": "local", "path": str(note_path)}
         updated = f"{existing}\n\n{entry}\n" if existing else f"{entry}\n"
         note_path.write_text(updated, encoding="utf-8")
         commit_out = self.run_memoria_sh(scope, ["salvar", title.strip()[:60]]) or ""

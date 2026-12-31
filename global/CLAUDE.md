@@ -23,6 +23,10 @@
 - Em tarefas paralelas, use um `git worktree` por tarefa; ao finalizar, remova o worktree.
 - Depois do merge, apague a branch no GitHub e a local, pelo nome exato (nunca por prefixo). PR empilhado em cima dela: mude a base dele antes de apagar.
 
+# Trabalho com outro agente
+- Você planeja, revisa e commita; o outro agente escreve todo o código e não commita. Push, PR e merge só com o usuário.
+- Branch nova, uma tarefa por vez, texto enviado direto (sem arquivo de handoff). Passo a passo na skill `handoff`.
+
 # Pull requests e issues
 - Antes de abrir um PR, leia `~/.claude/skills/playbook/templates/pull-request.md` e siga o modelo.
 - Título no formato de commit; título e corpo em português (salvo convenção própria do repositório).

@@ -62,6 +62,7 @@ class ProjectScope:
         workspace (str | None): Workspace declarado em ``.ai-memory.toml``.
         project (str | None): Projeto declarado em ``.ai-memory.toml``.
         has_marker (bool): Indica se existe ``.ai-memory.toml`` na raiz.
+        worktree (Path | None): Checkout atual, quando difere de ``root``.
     """
 
     requested_path: Path
@@ -69,6 +70,41 @@ class ProjectScope:
     workspace: str | None
     project: str | None
     has_marker: bool
+    worktree: Path | None = None
+
+    @property
+    def checkout(self) -> Path:
+        """Checkout em uso: o worktree atual ou a raiz do projeto.
+
+        Returns:
+            Path: Onde ler git e ``brain/``; as notas seguem em ``root``.
+        """
+        return self.worktree or self.root
+
+
+def resolve_checkout(project_path: Path) -> Path | None:
+    """Resolve o checkout git que contém o caminho, sem unificar worktrees.
+
+    Args:
+        project_path (Path): Caminho absoluto do projeto.
+
+    Returns:
+        Path | None: Raiz do checkout ou ``None`` fora do git.
+    """
+    base = project_path if project_path.is_dir() else project_path.parent
+    try:
+        top = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=base,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    out = top.stdout.strip()
+    return Path(out).resolve() if top.returncode == 0 and out else None
 
 
 def resolve_project_root(project_path: str | Path) -> Path:
@@ -146,4 +182,5 @@ def load_project_scope(project_path: str | Path) -> ProjectScope:
         workspace=workspace,
         project=project,
         has_marker=has_marker,
+        worktree=resolve_checkout(requested),
     )

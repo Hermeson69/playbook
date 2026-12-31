@@ -1,14 +1,11 @@
-"""Adaptador de handoff entre agentes unindo ``ai-memory``, git e ``.handoff/``."""
+"""Adaptador de handoff entre agentes unindo ``ai-memory`` e git, sem arquivo no projeto."""
 
-import re
 import subprocess
 from pathlib import Path
 from typing import Any
 
 from playbook_mcp.config import ProjectScope
 from playbook_mcp.memory_adapter import MemoryAdapter
-
-STATUS_RE: re.Pattern[str] = re.compile(r"^status:\s*(\S+)", re.MULTILINE)
 
 
 def collect_git_snapshot(project_root: Path) -> dict[str, Any]:
@@ -30,7 +27,7 @@ def collect_git_snapshot(project_root: Path) -> dict[str, Any]:
                 timeout=5,
                 check=False,
             )
-            return proc.stdout.strip() if proc.returncode == 0 else ""
+            return proc.stdout.rstrip() if proc.returncode == 0 else ""
         except (OSError, subprocess.TimeoutExpired):
             return ""
 
@@ -42,59 +39,43 @@ def collect_git_snapshot(project_root: Path) -> dict[str, Any]:
     }
 
 
-def _portable_file(project_root: Path) -> Path:
-    return project_root / ".handoff" / "handoff.md"
-
-
-def _read_portable(project_root: Path) -> dict[str, Any]:
-    path = _portable_file(project_root)
-    if not path.is_file():
-        return {"exists": False, "path": str(path), "status": None, "content": ""}
-    content = path.read_text(encoding="utf-8")
-    match = STATUS_RE.search(content)
-    return {
-        "exists": True,
-        "path": str(path),
-        "status": match.group(1) if match else "desconhecido",
-        "content": content,
-    }
-
-
-def _render_portable_markdown(
-    branch: str,
-    head: str,
-    target_agent: str,
+def render_prompt(
+    git: dict[str, Any],
     summary: str,
     next_steps: list[str],
     open_questions: list[str],
     files_touched: list[str],
 ) -> str:
-    steps_md = "\n".join(f"{i}. {item}" for i, item in enumerate(next_steps, 1)) or "Nada"
-    questions_md = "\n".join(f"- {item}" for item in open_questions) or "Nada"
-    files_md = "\n".join(f"- `{item}`" for item in files_touched) or "Nada"
+    """Monta o texto do handoff, pronto para enviar por qualquer canal.
+
+    Args:
+        git (dict[str, Any]): Saída de ``collect_git_snapshot``.
+        summary (str): Objetivo e estado em prosa curta.
+        next_steps (list[str]): Passos na ordem de execução.
+        open_questions (list[str]): Dúvidas e suposições.
+        files_touched (list[str]): Arquivos envolvidos.
+
+    Returns:
+        str: Markdown do handoff.
+    """
+    steps = "\n".join(f"{i}. {item}" for i, item in enumerate(next_steps, 1)) or "Nada"
+    questions = "\n".join(f"- {item}" for item in open_questions) or "Nada"
+    files = ", ".join(f"`{item}`" for item in files_touched) or "nenhum"
+    pending = f"\n```\n{git['status_short']}\n```" if git["status_short"] else " nada"
     return (
-        "---\n"
-        "status: aberto\n"
-        "de: playbook-mcp\n"
-        f"para: {target_agent or 'proximo-agente'}\n"
-        f"branch: {branch or 'desconhecida'}\n"
-        f"base: {head or 'desconhecido'}\n"
-        "---\n"
-        "# Objetivo\n"
-        f"{summary.strip()}\n\n"
-        "## Arquivos tocados\n"
-        f"{files_md}\n\n"
-        "## Próximos passos\n"
-        f"{steps_md}\n\n"
-        "## Em aberto\n"
-        f"{questions_md}\n\n"
-        "## Retorno\n"
-        "Preenchido por quem recebeu: o que mudou, comandos rodados e pendências.\n"
+        f"# Objetivo\n{summary.strip()}\n\n"
+        "## Estado\n"
+        f"- Branch: {git['branch'] or 'desconhecida'}, em {git['head'] or 'desconhecido'}\n"
+        f"- Arquivos tocados: {files}\n"
+        f"- Sem commit:{pending}\n\n"
+        f"## Próximos passos\n{steps}\n\n"
+        f"## Em aberto\n{questions}\n\n"
+        "## Limites\n- Não faça commit nem push.\n"
     )
 
 
 class HandoffAdapter:
-    """Gerencia handoffs entre agentes preservando espelho portátil fora do git.
+    """Gerencia handoffs entre agentes sem gravar arquivo no projeto.
 
     Attributes:
         memory (MemoryAdapter): Gateway de memória subjacente.
@@ -109,23 +90,19 @@ class HandoffAdapter:
         self.memory = memory
 
     def status(self, scope: ProjectScope) -> dict[str, Any]:
-        """Consulta handoffs pendentes, estado do git e espelho portátil.
+        """Consulta handoffs pendentes e o estado do git.
 
         Args:
             scope (ProjectScope): Escopo do projeto.
 
         Returns:
-            dict[str, Any]: Visão consolidada para retomar ou passar trabalho.
+            dict[str, Any]: ``git`` e ``handoffs``.
         """
-        git = collect_git_snapshot(scope.root)
-        portable = _read_portable(scope.root)
-        remote = self.memory.call_ai_memory(
-            scope, "memory_handoff_list", {"state": "open"}
-        )
         return {
-            "git": git,
-            "portable": portable,
-            "remote_handoffs": remote,
+            "git": collect_git_snapshot(scope.checkout),
+            "handoffs": self.memory.call_ai_memory(
+                scope, "memory_handoff_list", {"state": "open"}
+            ),
         }
 
     def begin(
@@ -135,10 +112,9 @@ class HandoffAdapter:
         next_steps: list[str] | None = None,
         open_questions: list[str] | None = None,
         files_touched: list[str] | None = None,
-        target_agent: str = "",
-        write_portable_mirror: bool = True,
+        approved: bool = False,
     ) -> dict[str, Any]:
-        """Registra um novo handoff estruturado e atualiza o espelho portátil.
+        """Monta o texto do handoff e, com aprovação, registra no ``ai-memory``.
 
         Args:
             scope (ProjectScope): Escopo do projeto.
@@ -146,17 +122,25 @@ class HandoffAdapter:
             next_steps (list[str] | None): Próximos passos acionáveis.
             open_questions (list[str] | None): Dúvidas em aberto.
             files_touched (list[str] | None): Arquivos envolvidos.
-            target_agent (str): Agente de destino opcional.
-            write_portable_mirror (bool): Se ``True``, grava ``.handoff/handoff.md``.
+            approved (bool): Confirmação do usuário para gravar.
 
         Returns:
-            dict[str, Any]: Resultado das gravações realizadas.
+            dict[str, Any]: ``status`` (``proposal``, ``saved``, ``ready`` ou
+                ``error``) e ``prompt`` com o texto pronto para enviar.
         """
         steps = next_steps or []
         questions = open_questions or []
         files = files_touched or []
-        git = collect_git_snapshot(scope.root)
-
+        git = collect_git_snapshot(scope.checkout)
+        prompt = render_prompt(git, summary, steps, questions, files)
+        if not approved:
+            return {
+                "status": "proposal",
+                "prompt": prompt,
+                "message": "Dry-run: chame novamente com approved=true após aprovação do usuário.",
+            }
+        if not self.memory.has_ai_memory_cli():
+            return {"status": "ready", "prompt": prompt}
         remote = self.memory.call_ai_memory(
             scope,
             "memory_handoff_begin",
@@ -165,63 +149,29 @@ class HandoffAdapter:
                 "next_steps": steps,
                 "open_questions": questions,
                 "files_touched": files,
-                "cwd": str(scope.root),
-                "shared": True,
+                "cwd": str(scope.checkout),
             },
         )
-
-        portable_result: dict[str, Any] | None = None
-        if write_portable_mirror or remote is None:
-            path = _portable_file(scope.root)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            gitignore = path.parent / ".gitignore"
-            if not gitignore.exists():
-                gitignore.write_text("*\n", encoding="utf-8")
-            content = _render_portable_markdown(
-                branch=git["branch"],
-                head=git["head"],
-                target_agent=target_agent,
-                summary=summary,
-                next_steps=steps,
-                open_questions=questions,
-                files_touched=files,
-            )
-            path.write_text(content, encoding="utf-8")
-            portable_result = {"saved": True, "path": str(path)}
-
-        return {
-            "saved": True,
-            "git": git,
-            "remote": remote,
-            "portable": portable_result,
-        }
+        if remote is None:
+            return {
+                "status": "error",
+                "error": "O ai-memory não gravou o handoff. Envie o prompt direto ao outro agente.",
+                "prompt": prompt,
+            }
+        return {"status": "saved", "remote": remote, "prompt": prompt}
 
     def accept(self, scope: ProjectScope, handoff_id: str = "") -> dict[str, Any]:
-        """Aceita um handoff aberto e fecha o espelho portátil, se existir.
+        """Aceita um handoff aberto no ``ai-memory``.
 
         Args:
             scope (ProjectScope): Escopo do projeto.
             handoff_id (str): Identificador exato opcional.
 
         Returns:
-            dict[str, Any]: Resultado da aceitação.
+            dict[str, Any]: ``accepted`` com o handoff ou ``error`` sem pendência.
         """
-        args: dict[str, Any] = {}
-        if handoff_id.strip():
-            args["handoff_id"] = handoff_id.strip()
+        args = {"handoff_id": handoff_id.strip()} if handoff_id.strip() else {}
         remote = self.memory.call_ai_memory(scope, "memory_handoff_accept", args)
-
-        portable_path = _portable_file(scope.root)
-        portable_closed = False
-        if portable_path.is_file():
-            content = portable_path.read_text(encoding="utf-8")
-            updated, count = STATUS_RE.subn("status: fechado", content, count=1)
-            if count > 0:
-                portable_path.write_text(updated, encoding="utf-8")
-                portable_closed = True
-
-        return {
-            "accepted": True,
-            "remote": remote,
-            "portable_closed": portable_closed,
-        }
+        if remote is None or not remote.get("handoff"):
+            return {"status": "error", "error": "Nenhum handoff aberto para aceitar."}
+        return {"status": "accepted", "remote": remote}

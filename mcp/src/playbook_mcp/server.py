@@ -46,7 +46,8 @@ def create_server(
         """Encontra regras (por arquivo/assunto) e skills do playbook.
 
         Use para pedidos como "qual padrão vale aqui?", "como abro PR?",
-        "me ajuda a revisar ou detalhar issue".
+        "me ajuda a revisar ou detalhar issue". Achado sem ``content``: leia o
+        ``path`` ou chame de novo com ``skill_name``.
         """
         return engine.playbook_consult(query=query, file_paths=file_paths, skill_name=skill_name)
 
@@ -121,15 +122,14 @@ def create_server(
         next_steps: list[str] | None = None,
         open_questions: list[str] | None = None,
         files_touched: list[str] | None = None,
-        target_agent: str = "",
         handoff_id: str = "",
         approved: bool = False,
-        write_portable_mirror: bool = True,
     ) -> dict[str, Any]:
-        """Consulta, passa ou retoma trabalho entre agentes (git + espelho portátil).
+        """Consulta, passa ou retoma trabalho entre agentes sem gravar arquivo no projeto.
 
         Ações: ``status``, ``list``, ``begin`` e ``accept``. Use para "passa isso
         pro agy", "retoma de onde parou" ou "tem handoff aberto?".
+        ``begin`` devolve ``prompt``, pronto para enviar por qualquer canal.
         Escrita exige ``approved=True`` após confirmação do usuário.
         """
         return engine.handoff_action(
@@ -139,10 +139,8 @@ def create_server(
             next_steps=next_steps,
             open_questions=open_questions,
             files_touched=files_touched,
-            target_agent=target_agent,
             handoff_id=handoff_id,
             approved=approved,
-            write_portable_mirror=write_portable_mirror,
         )
 
     @mcp.tool()
