@@ -435,7 +435,7 @@ def main() -> int:
     definidos: dict[str, set[str]] = {k: set() for k in ("RF", "RNF", "T", "P", "D", "Q", "S")}
     requisitos: dict[str, list[str]] = {}
     origem_req: dict[str, Path] = {}
-    tarefas: dict[str, tuple[set[str], Path]] = {}
+    tarefas: dict[str, tuple[set[str], Path, str]] = {}
     estado_tarefas: dict[Path, dict[str, int]] = {}
     pendencias_bloqueantes: list[str] = []
     pendencias_antigas: list[str] = []
@@ -463,7 +463,7 @@ def main() -> int:
                     ids = (
                         set(re.findall(r"(?:RNF|RF)-\d{3,}", atende.group(1))) if atende else set()
                     )
-                    tarefas[tid] = (ids, rel)
+                    tarefas[tid] = (ids, rel, marca)
                     definidos["T"].add(tid)
                     est["total"] += 1
                     if marca in ("x", "-"):
@@ -489,8 +489,9 @@ def main() -> int:
             pendencias_antigas.extend(ant)
 
     atendidos: set[str] = set()
-    for ids, _ in tarefas.values():
-        atendidos |= ids
+    for ids, _, marca in tarefas.values():
+        if marca != "-":
+            atendidos |= ids
 
     for rid, linhas in requisitos.items():
         aceite = campo(linhas, "Aceite")
@@ -506,7 +507,7 @@ def main() -> int:
     if not requisitos:
         erros.append("Nenhum requisito (### RF-### ou ### RNF-###) encontrado em spec.md")
 
-    for tid, (ids, rel) in tarefas.items():
+    for tid, (ids, rel, _) in tarefas.items():
         if not ids:
             erros.append(f"{rel}: {tid} sem 'atende:' apontando para um requisito")
 
