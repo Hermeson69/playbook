@@ -68,8 +68,8 @@ class UnifiedRouter:
             dict[str, Any]: Contexto consolidado pronto para o agente agir.
         """
         scope = load_project_scope(project_path)
-        git = collect_git_snapshot(scope.root)
-        brain_dir = find_brain_dir(scope.root)
+        git = collect_git_snapshot(scope.checkout)
+        brain_dir = find_brain_dir(scope.checkout)
         brain_section: dict[str, Any] = {"exists": False}
         if brain_dir is not None:
             index_file = brain_dir / "index.md"
@@ -139,7 +139,7 @@ class UnifiedRouter:
             dict[str, Any]: Resultado estruturado.
         """
         scope = load_project_scope(project_path)
-        return self.brain.inspect(scope.root, action=action, ref=ref, level=level)
+        return self.brain.inspect(scope.checkout, action=action, ref=ref, level=level)
 
     def memory_search(
         self,
@@ -160,7 +160,7 @@ class UnifiedRouter:
             dict[str, Any]: Resultados combinados e nota de segurança.
         """
         scope = load_project_scope(project_path)
-        brain_dir = find_brain_dir(scope.root)
+        brain_dir = find_brain_dir(scope.checkout)
         brain_hits = self.brain.search_text(brain_dir, query, limit=6) if brain_dir else []
         mem_hits = self.memory.search(scope, query=query, session_id=session_id, limit=limit)
         return {
@@ -214,7 +214,7 @@ class UnifiedRouter:
             }
 
         if kind == "brain_decision":
-            brain_dir = find_brain_dir(scope.root)
+            brain_dir = find_brain_dir(scope.checkout)
             if brain_dir is None:
                 return {
                     "status": "error",
@@ -270,10 +270,8 @@ class UnifiedRouter:
         next_steps: list[str] | None = None,
         open_questions: list[str] | None = None,
         files_touched: list[str] | None = None,
-        target_agent: str = "",
         handoff_id: str = "",
         approved: bool = False,
-        write_portable_mirror: bool = True,
     ) -> dict[str, Any]:
         """Consulta, abre ou aceita handoffs entre agentes com dry-run em escrita.
 
@@ -284,10 +282,8 @@ class UnifiedRouter:
             next_steps (list[str] | None): Próximos passos para ``begin``.
             open_questions (list[str] | None): Pendências para ``begin``.
             files_touched (list[str] | None): Arquivos tocados para ``begin``.
-            target_agent (str): Agente de destino opcional.
             handoff_id (str): Id opcional para ``accept``.
             approved (bool): Confirmação para executar ``begin`` ou ``accept``.
-            write_portable_mirror (bool): Mantém ``.handoff/handoff.md`` em disco.
 
         Returns:
             dict[str, Any]: Estado, proposta ou resultado da ação.
@@ -299,30 +295,14 @@ class UnifiedRouter:
         if op == "begin":
             if not summary.strip():
                 return {"status": "error", "error": "O campo summary é obrigatório para begin."}
-            if not approved:
-                return {
-                    "status": "proposal",
-                    "action": "begin",
-                    "summary": summary,
-                    "next_steps": next_steps or [],
-                    "open_questions": open_questions or [],
-                    "files_touched": files_touched or [],
-                    "target_agent": target_agent,
-                    "write_portable_mirror": write_portable_mirror,
-                    "message": "Dry-run: chame novamente com approved=true após aprovação do usuário.",
-                }
-            return {
-                "status": "saved",
-                **self.handoff.begin(
-                    scope,
-                    summary=summary,
-                    next_steps=next_steps,
-                    open_questions=open_questions,
-                    files_touched=files_touched,
-                    target_agent=target_agent,
-                    write_portable_mirror=write_portable_mirror,
-                ),
-            }
+            return self.handoff.begin(
+                scope,
+                summary=summary,
+                next_steps=next_steps,
+                open_questions=open_questions,
+                files_touched=files_touched,
+                approved=approved,
+            )
         if op == "accept":
             if not approved:
                 return {
@@ -331,7 +311,7 @@ class UnifiedRouter:
                     "handoff_id": handoff_id,
                     "message": "Dry-run: chame novamente com approved=true para aceitar e fechar o handoff.",
                 }
-            return {"status": "accepted", **self.handoff.accept(scope, handoff_id=handoff_id)}
+            return self.handoff.accept(scope, handoff_id=handoff_id)
         return {"status": "error", "error": f"Ação desconhecida: {action!r}. Use status, list, begin ou accept."}
 
     def learn_review(self, project_path: str) -> dict[str, Any]:
@@ -344,7 +324,7 @@ class UnifiedRouter:
             dict[str, Any]: Achados do validador do brain, lint de memória e regras existentes.
         """
         scope = load_project_scope(project_path)
-        brain_dir = find_brain_dir(scope.root)
+        brain_dir = find_brain_dir(scope.checkout)
         brain_validation = self.brain.validate(brain_dir) if brain_dir is not None else None
         lint_result = self.memory.lint(scope)
         return {
@@ -366,7 +346,7 @@ class UnifiedRouter:
             dict[str, Any]: Diagnóstico consolidado das três camadas.
         """
         scope = load_project_scope(project_path)
-        brain_dir = find_brain_dir(scope.root)
+        brain_dir = find_brain_dir(scope.checkout)
         return {
             "project_root": str(scope.root),
             "playbook": {

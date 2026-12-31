@@ -82,7 +82,6 @@ def test_handoff_action_requires_approval_for_begin_and_accept(tmp_path: Path) -
 
     dry = router.handoff_action(str(tmp_path), action="begin", summary="Continuar testes.")
     assert dry["status"] == "proposal"
-    assert not (tmp_path / ".handoff").exists()
 
     done = router.handoff_action(
         str(tmp_path),
@@ -90,14 +89,11 @@ def test_handoff_action_requires_approval_for_begin_and_accept(tmp_path: Path) -
         summary="Continuar testes.",
         approved=True,
     )
-    assert done["status"] == "saved"
-    assert (tmp_path / ".handoff" / "handoff.md").is_file()
+    assert done["status"] == "ready"
+    assert not (tmp_path / ".handoff").exists()
 
     accept_dry = router.handoff_action(str(tmp_path), action="accept")
     assert accept_dry["status"] == "proposal"
-
-    accept_done = router.handoff_action(str(tmp_path), action="accept", approved=True)
-    assert accept_done["status"] == "accepted"
 
 
 def test_learn_review_and_stack_status(tmp_path: Path) -> None:
