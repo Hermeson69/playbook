@@ -223,11 +223,15 @@ ligar() {
   [[ "$acao" == ligar || -f "$arquivo" ]] || { echo "Nada a tirar: $arquivo não existe."; return 0; }
   resto=""
   if [[ -f "$arquivo" ]]; then
-    if [[ "$(grep -cxF -- "$MARCA_INICIO" "$arquivo")" != "$(grep -cxF -- "$MARCA_FIM" "$arquivo")" ]]; then
-      echo "ERRO: marcas incompletas em $arquivo. Nada foi alterado." >&2
+    if ! resto="$(awk -v i="$MARCA_INICIO" -v f="$MARCA_FIM" '
+      $0 == i { if (d) { err = 1; exit 1 } d = 1; next }
+      $0 == f { if (!d) { err = 1; exit 1 } d = 0; next }
+      !d { print }
+      END { if (err || d) exit 1 }
+    ' "$arquivo")"; then
+      echo "ERRO: marcas inválidas ou sem par em $arquivo. Nada foi alterado." >&2
       exit 1
     fi
-    resto="$(awk -v i="$MARCA_INICIO" -v f="$MARCA_FIM" '$0 == i { d = 1 } !d { print } $0 == f { d = 0 }' "$arquivo")"
   fi
   mkdir -p "$(dirname "$arquivo")"
   {

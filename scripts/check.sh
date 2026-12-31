@@ -71,7 +71,7 @@ import sys
 sys.path.insert(0, "skills/pr-comment/scripts")
 from commentable_lines import anchors
 
-diff = """diff --git a/x.sql b/x.sql
+diff = r"""diff --git a/x.sql b/x.sql
 --- a/x.sql
 +++ b/x.sql
 @@ -1,4 +1,3 @@
@@ -85,9 +85,24 @@ diff --git a/novo.txt b/novo.txt
 +++ b/novo.txt
 @@ -0,0 +1 @@
 +oi
-"""
+diff --git "a/\303\251.py" "b/\303\251.py"
+--- "a/\303\251.py"
++++ "b/\303\251.py"
+@@ -1 +1 @@
+-a
++b
+diff --git "a/q\"\\\t.py" "b/q\"\\\t.py"
+--- "a/q\"\\\t.py"
++++ "b/q\"\\\t.py"
+@@ -1 +1 @@
+-a
++b
+""" + "diff --git a/a b.py b/a b.py\n--- a/a b.py\t\n+++ b/a b.py\t\n@@ -1 +1 @@\n-a\n+b\n"
 esperado = [("x.sql", 1, "RIGHT"), ("x.sql", 2, "LEFT"), ("x.sql", 3, "LEFT"),
-            ("x.sql", 2, "RIGHT"), ("x.sql", 3, "RIGHT"), ("novo.txt", 1, "RIGHT")]
+            ("x.sql", 2, "RIGHT"), ("x.sql", 3, "RIGHT"), ("novo.txt", 1, "RIGHT"),
+            ("é.py", 1, "LEFT"), ("é.py", 1, "RIGHT"),
+            ('q"\\\t.py', 1, "LEFT"), ('q"\\\t.py', 1, "RIGHT"),
+            ("a b.py", 1, "LEFT"), ("a b.py", 1, "RIGHT")]
 if anchors(diff) != esperado:
     sys.exit(f"ERRO commentable_lines.py: {anchors(diff)}")
 print("Âncoras de PR: ok")
@@ -137,6 +152,25 @@ cp "$regras" "$tmp/antes.md"
 [[ "$(grep -c 'memoria.sh" inicio' "$regras")" == 1 ]] || falha "ligar duplicou o trecho"
 "$mem" desligar "$regras" >/dev/null
 cmp -s "$regras" "$tmp/antes.md" || falha "desligar mudou o resto do arquivo"
+inv="$tmp/agente/invertida.md"
+printf '# Minhas\n<!-- playbook:memoria:fim -->\nregra A\n<!-- playbook:memoria:inicio -->\nregra B\nregra C\n' > "$inv"
+cp "$inv" "$tmp/inv.ok"
+! "$mem" ligar "$inv" 2>/dev/null && cmp -s "$inv" "$tmp/inv.ok" || falha "ligar aceitou marca invertida"
+! "$mem" desligar "$inv" 2>/dev/null && cmp -s "$inv" "$tmp/inv.ok" || falha "desligar aceitou marca invertida"
+ani="$tmp/agente/aninhada.md"
+printf '<!-- playbook:memoria:inicio -->\n<!-- playbook:memoria:inicio -->\nx\n<!-- playbook:memoria:fim -->\n<!-- playbook:memoria:fim -->\n' > "$ani"
+cp "$ani" "$tmp/ani.ok"
+! "$mem" ligar "$ani" 2>/dev/null && cmp -s "$ani" "$tmp/ani.ok" || falha "ligar aceitou marca aninhada"
+! "$mem" desligar "$ani" 2>/dev/null && cmp -s "$ani" "$tmp/ani.ok" || falha "desligar aceitou marca aninhada"
+sempar="$tmp/agente/sempar.md"
+printf '<!-- playbook:memoria:inicio -->\nregra A\n' > "$sempar"
+cp "$sempar" "$tmp/sempar.ok"
+! "$mem" ligar "$sempar" 2>/dev/null && cmp -s "$sempar" "$tmp/sempar.ok" || falha "ligar aceitou marca sem par"
+! "$mem" desligar "$sempar" 2>/dev/null && cmp -s "$sempar" "$tmp/sempar.ok" || falha "desligar aceitou marca sem par"
+duplo="$tmp/agente/duplo.md"
+printf '# A\n<!-- playbook:memoria:inicio -->\nx\n<!-- playbook:memoria:fim -->\n# B\n<!-- playbook:memoria:inicio -->\ny\n<!-- playbook:memoria:fim -->\n# C\n' > "$duplo"
+"$mem" desligar "$duplo" >/dev/null
+[[ "$(cat "$duplo")" == $'# A\n# B\n# C' ]] || falha "desligar falhou com dois blocos"
 ! "$mem" ligar inexistente 2>/dev/null || falha "aceitou agente desconhecido"
 "$mem" ligar codex >/dev/null
 [[ -s "$tmp/.codex/AGENTS.md" ]] || falha "ligar codex não criou o arquivo"
@@ -282,14 +316,24 @@ printf '\nTODO: revisar\nPrazo a definir.\nVer P-999.\n' >> "$bdir/brain/decisoe
 ! out_dec="$(python3 "$validador" "$bdir/brain" --nivel enxuto 2>&1)" || { echo "ERRO brain: aceitou TODO/a definir/P-999 em decisoes.md" >&2; exit 1; }
 grep -qF "decisoes.md:" <<< "$out_dec" && grep -qF "placeholder não preenchido" <<< "$out_dec" && grep -qF "'a definir'" <<< "$out_dec" && grep -qF "P-999" <<< "$out_dec" || { echo "ERRO brain: $out_dec" >&2; exit 1; }
 mv "$bdir/decisoes.ok" "$bdir/brain/decisoes.md"
+sed 's/\[ \]/[-]/' "$bdir/brain/tarefas.md" > "$bdir/brain/tarefas.tmp" && mv "$bdir/brain/tarefas.tmp" "$bdir/brain/tarefas.md"
+! out_desc="$(python3 "$validador" "$bdir/brain" --nivel enxuto 2>&1)" || { echo "ERRO brain: tarefa descartada cobriu RF-001" >&2; exit 1; }
+grep -qF "nenhuma tarefa o atende" <<< "$out_desc" || { echo "ERRO brain: erro inesperado: $out_desc" >&2; exit 1; }
+sed 's/\[-\]/[x]/' "$bdir/brain/tarefas.md" > "$bdir/brain/tarefas.tmp" && mv "$bdir/brain/tarefas.tmp" "$bdir/brain/tarefas.md"
+python3 "$validador" "$bdir/brain" --nivel enxuto | grep -qF "OK: sem erros" || { echo "ERRO brain: [x] deixou de cobrir RF-001" >&2; exit 1; }
 printf '\nReferência quebrada: RF-999\n' >> "$bdir/brain/tarefas.md"
 ! python3 "$validador" "$bdir/brain" --nivel enxuto >/dev/null || { echo "ERRO brain: aceitou ID inexistente" >&2; exit 1; }
 echo "Brain: ok"
 
-# MCP: verifica sintaxe sempre e roda pytest quando o venv local existir.
+# MCP: verifica sintaxe sempre e roda pytest quando o venv local existir; no CI, exige o venv.
 repo_root="$(cd "$(dirname "$mem")/.." && pwd)"
 python3 -m py_compile "$repo_root"/mcp/src/playbook_mcp/*.py
 if [[ -x "$repo_root/mcp/.venv/bin/pytest" ]]; then
   "$repo_root/mcp/.venv/bin/pytest" -q "$repo_root/mcp"
+  echo "MCP: ok"
+elif [[ -n "${CI:-}" ]]; then
+  echo "ERRO MCP: falta mcp/.venv/bin/pytest no CI (rode uv sync --locked --directory mcp)" >&2
+  exit 1
+else
+  echo "MCP: sintaxe ok, testes pulados (rode uv sync --directory mcp)"
 fi
-echo "MCP: ok"
