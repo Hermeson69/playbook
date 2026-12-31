@@ -71,7 +71,7 @@ import sys
 sys.path.insert(0, "skills/pr-comment/scripts")
 from commentable_lines import anchors
 
-diff = """diff --git a/x.sql b/x.sql
+diff = r"""diff --git a/x.sql b/x.sql
 --- a/x.sql
 +++ b/x.sql
 @@ -1,4 +1,3 @@
@@ -85,9 +85,24 @@ diff --git a/novo.txt b/novo.txt
 +++ b/novo.txt
 @@ -0,0 +1 @@
 +oi
-"""
+diff --git "a/\303\251.py" "b/\303\251.py"
+--- "a/\303\251.py"
++++ "b/\303\251.py"
+@@ -1 +1 @@
+-a
++b
+diff --git "a/q\"\\\t.py" "b/q\"\\\t.py"
+--- "a/q\"\\\t.py"
++++ "b/q\"\\\t.py"
+@@ -1 +1 @@
+-a
++b
+""" + "diff --git a/a b.py b/a b.py\n--- a/a b.py\t\n+++ b/a b.py\t\n@@ -1 +1 @@\n-a\n+b\n"
 esperado = [("x.sql", 1, "RIGHT"), ("x.sql", 2, "LEFT"), ("x.sql", 3, "LEFT"),
-            ("x.sql", 2, "RIGHT"), ("x.sql", 3, "RIGHT"), ("novo.txt", 1, "RIGHT")]
+            ("x.sql", 2, "RIGHT"), ("x.sql", 3, "RIGHT"), ("novo.txt", 1, "RIGHT"),
+            ("é.py", 1, "LEFT"), ("é.py", 1, "RIGHT"),
+            ('q"\\\t.py', 1, "LEFT"), ('q"\\\t.py', 1, "RIGHT"),
+            ("a b.py", 1, "LEFT"), ("a b.py", 1, "RIGHT")]
 if anchors(diff) != esperado:
     sys.exit(f"ERRO commentable_lines.py: {anchors(diff)}")
 print("Âncoras de PR: ok")

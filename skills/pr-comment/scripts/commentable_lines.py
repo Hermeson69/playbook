@@ -19,6 +19,57 @@ import subprocess
 import sys
 
 HUNK = re.compile(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+_C_ESCAPES = {
+    "a": b"\a",
+    "b": b"\b",
+    "t": b"\t",
+    "n": b"\n",
+    "v": b"\v",
+    "f": b"\f",
+    "r": b"\r",
+    '"': b'"',
+    "\\": b"\\",
+}
+
+
+def _parse_diff_path(raw: str, prefix: str) -> str:
+    """Decode a ``--- `` or ``+++ `` diff header path and strip ``prefix``.
+
+    Git appends a trailing tab to paths containing spaces and wraps paths
+    with non-ASCII bytes or escapes in double quotes using C-style octal and
+    backslash escapes.
+
+    Args:
+        raw (str): The path portion after ``--- `` or ``+++ ``.
+        prefix (str): Expected prefix such as ``"a/"`` or ``"b/"``.
+
+    Returns:
+        str: The unquoted path without ``prefix``, or ``""`` when ``prefix``
+        is absent (such as ``/dev/null``).
+    """
+    spec = raw.rstrip("\t")
+    if len(spec) >= 2 and spec.startswith('"') and spec.endswith('"'):
+        inner = spec[1:-1]
+        buf = bytearray()
+        i = 0
+        while i < len(inner):
+            ch = inner[i]
+            if ch != "\\" or i + 1 >= len(inner):
+                buf.extend(ch.encode("utf-8"))
+                i += 1
+                continue
+            nxt = inner[i + 1]
+            if nxt in _C_ESCAPES:
+                buf.extend(_C_ESCAPES[nxt])
+                i += 2
+            elif i + 3 < len(inner) and all("0" <= c <= "7" for c in inner[i + 1 : i + 4]):
+                buf.append(int(inner[i + 1 : i + 4], 8))
+                i += 4
+            else:
+                buf.extend(nxt.encode("utf-8"))
+                i += 2
+        spec = bytes(buf).decode("utf-8", errors="surrogateescape")
+    return spec[len(prefix) :] if spec.startswith(prefix) else ""
 
 
 def diff_of(repo: str, pr: str) -> str:
@@ -78,9 +129,9 @@ def anchors(diff: str) -> list[tuple[str, int, str]]:
                 old_left -= 1
                 new_left -= 1
         elif raw.startswith("--- "):
-            old_path = raw[6:] if raw.startswith("--- a/") else ""
+            old_path = _parse_diff_path(raw[4:], "a/")
         elif raw.startswith("+++ "):
-            new_path = raw[6:] if raw.startswith("+++ b/") else ""
+            new_path = _parse_diff_path(raw[4:], "b/")
         elif match := HUNK.match(raw):
             old_line, new_line = int(match[1]), int(match[3])
             old_left = int(match[2] or 1)
