@@ -272,6 +272,16 @@ MD
 out_brain="$(python3 "$validador" "$bdir/brain" --nivel enxuto)"
 grep -qF "CLAUDE.md" <<< "$out_brain" || { echo "ERRO brain: não detectou CLAUDE.md" >&2; exit 1; }
 grep -qF "OK: sem erros (0 aviso(s))." <<< "$out_brain" || { echo "ERRO brain: $out_brain" >&2; exit 1; }
+mkdir -p "$bdir/brain/referencias"
+printf '# Fonte S-001\nTODO: revisar\nPrazo a definir.\nVer P-999.\n' > "$bdir/brain/referencias/S-001.md"
+printf '\n- [referencias/](referencias/)\n' >> "$bdir/brain/index.md"
+out_ref="$(python3 "$validador" "$bdir/brain" --nivel enxuto)" || { echo "ERRO brain: rejeitou referencias/S-001.md" >&2; exit 1; }
+grep -qF "OK: sem erros (0 aviso(s))." <<< "$out_ref" || { echo "ERRO brain: $out_ref" >&2; exit 1; }
+cp "$bdir/brain/decisoes.md" "$bdir/decisoes.ok"
+printf '\nTODO: revisar\nPrazo a definir.\nVer P-999.\n' >> "$bdir/brain/decisoes.md"
+! out_dec="$(python3 "$validador" "$bdir/brain" --nivel enxuto 2>&1)" || { echo "ERRO brain: aceitou TODO/a definir/P-999 em decisoes.md" >&2; exit 1; }
+grep -qF "decisoes.md:" <<< "$out_dec" && grep -qF "placeholder não preenchido" <<< "$out_dec" && grep -qF "'a definir'" <<< "$out_dec" && grep -qF "P-999" <<< "$out_dec" || { echo "ERRO brain: $out_dec" >&2; exit 1; }
+mv "$bdir/decisoes.ok" "$bdir/brain/decisoes.md"
 printf '\nReferência quebrada: RF-999\n' >> "$bdir/brain/tarefas.md"
 ! python3 "$validador" "$bdir/brain" --nivel enxuto >/dev/null || { echo "ERRO brain: aceitou ID inexistente" >&2; exit 1; }
 echo "Brain: ok"
