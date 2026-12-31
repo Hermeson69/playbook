@@ -199,6 +199,11 @@ class UnifiedRouter:
         Returns:
             dict[str, Any]: Proposta ou confirmação da gravação.
         """
+        if not title.strip() or not content.strip():
+            return {
+                "status": "error",
+                "error": "Os campos title e content são obrigatórios e não podem ficar em branco.",
+            }
         scope = load_project_scope(project_path)
         kind = category.strip().lower()
 

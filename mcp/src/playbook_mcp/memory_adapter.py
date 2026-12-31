@@ -337,13 +337,16 @@ class MemoryAdapter:
             return {"saved": True, "unchanged": True, "backend": "local", "path": str(note_path)}
         updated = f"{existing}\n\n{entry}\n" if existing else f"{entry}\n"
         note_path.write_text(updated, encoding="utf-8")
-        commit_out = self.run_memoria_sh(scope, ["salvar", title.strip()[:60]]) or ""
-        return {
+        commit_out = self.run_memoria_sh(scope, ["salvar", title.strip()[:60]])
+        result: dict[str, Any] = {
             "saved": True,
             "backend": "local",
             "path": str(note_path),
             "commit": commit_out,
         }
+        if commit_out is None:
+            result["warning"] = "Nota gravada no disco, mas não foi versionada pelo memoria.sh salvar."
+        return result
 
     def lint(self, scope: ProjectScope) -> dict[str, Any] | None:
         """Executa auditoria leve (``dry_run=True``, ``no_llm=True``) se disponível.

@@ -127,3 +127,37 @@ def test_memory_save_does_not_duplicate_local_note(tmp_path: Path) -> None:
     router.memory_save(*args, "Fora do escopo.\nRever em março.", approved=True)
     router.memory_save(*args, "Fora do escopo.", approved=True)
     assert note.read_text(encoding="utf-8").count("## Sem login social") == 2
+
+
+def test_memory_save_rejects_blank_title_or_content(tmp_path: Path) -> None:
+    """Rejeita título ou conteúdo em branco em qualquer categoria sem gravar ou chamar ai-memory."""
+    playbook_root = Path(__file__).resolve().parents[2]
+    fake_bin = tmp_path / "ai-memory"
+    fake_bin.write_text("#!/bin/sh\n", encoding="utf-8")
+    calls: list[list[str]] = []
+
+    def runner(cmd: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess[str]:
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="{}", stderr="")
+
+    config = RuntimeConfig(
+        playbook_root=playbook_root,
+        memoria_script=playbook_root / "scripts" / "memoria.sh",
+        sessoes_script=playbook_root / "scripts" / "sessoes.py",
+        brain_validator=playbook_root / "skills" / "brain-generator" / "scripts" / "validar_brain.py",
+        ai_memory_bin=str(fake_bin),
+    )
+    router = UnifiedRouter(config=config, memory=MemoryAdapter(config, runner=runner))
+
+    cases = [
+        ("note", "   ", "Corpo válido", False),
+        ("note", "Título válido", " \n ", True),
+        ("global_rule", "", "Regra", False),
+        ("brain_decision", "Título", "", False),
+    ]
+    for category, title, content, approved in cases:
+        res = router.memory_save(str(tmp_path), category, title, content, approved=approved)
+        assert res["status"] == "error"
+        assert res["error"]
+    assert calls == []
+    assert not (tmp_path / "notas").exists()
