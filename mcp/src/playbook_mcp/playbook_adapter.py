@@ -9,6 +9,10 @@ from typing import Any
 import yaml
 
 BRACE_RE: re.Pattern[str] = re.compile(r"\{([^{}]+)\}")
+STOPWORDS: frozenset[str] = frozenset(
+    "como que para pro isso uma esse essa com por dos das foi".split()
+)
+MAX_TEXT_RULES = 3
 
 
 @dataclass(frozen=True)
@@ -138,29 +142,30 @@ def matches_any_pattern(file_path: str, patterns: tuple[str, ...]) -> int:
     Returns:
         int: Pontuação positiva de especificidade ou ``0`` quando nada casa.
     """
-    normalized = file_path.replace("\\", "/").lstrip("./")
+    normalized = file_path.replace("\\", "/").removeprefix("./")
+    candidates = [normalized]
+    if normalized.startswith("/"):
+        parts = normalized.strip("/").split("/")
+        candidates = ["/".join(parts[i:]) for i in range(len(parts))]
+    elif "/" in normalized:
+        candidates.append(normalized.split("/", 1)[1])
     best = 0
     for raw_pattern in patterns:
         specificity = _pattern_specificity(raw_pattern)
         for expanded in expand_braces(raw_pattern.replace("\\", "/")):
             regex = _glob_to_regex(expanded)
-            if regex.match(normalized):
+            if any(regex.match(candidate) for candidate in candidates):
                 best = max(best, specificity)
-            elif not expanded.startswith("**/") and "/" in normalized:
-                if regex.match(normalized.split("/", 1)[1]):
-                    best = max(best, specificity)
     return best
 
 
 def _score_text(query_tokens: list[str], haystack: str) -> int:
     if not query_tokens:
         return 0
-    normalized = _normalize(haystack)
+    words = set(re.split(r"\W+", _normalize(haystack)))
     score = 0
     for token in query_tokens:
-        if len(token) < 2:
-            continue
-        if token in normalized:
+        if token in words or (len(token) >= 4 and any(w.startswith(token) for w in words)):
             score += 2 if len(token) >= 5 else 1
     return score
 
@@ -239,6 +244,9 @@ class PlaybookAdapter:
     ) -> dict[str, Any]:
         """Seleciona regras e skills aderentes aos arquivos e à intenção.
 
+        O corpo (``content``) só vem em regra que casou por arquivo e em skill
+        pedida por ``skill_name``; o resto traz o ``path`` para ler sob demanda.
+
         Args:
             query (str): Pedido em linguagem natural.
             file_paths (list[str] | None): Caminhos de arquivo envolvidos.
@@ -249,7 +257,11 @@ class PlaybookAdapter:
         Returns:
             dict[str, Any]: Regras e skills ranqueadas com caminhos de origem.
         """
-        tokens = [tok for tok in re.split(r"\W+", _normalize(query)) if len(tok) >= 2]
+        tokens = [
+            tok
+            for tok in re.split(r"\W+", _normalize(query))
+            if len(tok) >= 2 and tok not in STOPWORDS
+        ]
         paths = file_paths or []
 
         scored_rules: list[tuple[int, RuleEntry]] = []
@@ -264,15 +276,16 @@ class PlaybookAdapter:
                 scored_rules.append((total, rule))
         scored_rules.sort(key=lambda item: (-item[0], item[1].name))
 
-        matched_rules = [
-            {
-                "name": rule.name,
-                "path": str(rule.path),
-                "patterns": list(rule.patterns),
-                "score": score,
-                "content": rule.body,
-            }
-            for score, rule in scored_rules[:max_rules]
+        by_file = [item for item in scored_rules if item[1].name in glob_matched_names]
+        by_text = [item for item in scored_rules if item[1].name not in glob_matched_names]
+        matched_rules: list[dict[str, Any]] = [
+            {"name": rule.name, "path": str(rule.path), "score": score, "content": rule.body}
+            for score, rule in by_file[:max_rules]
+        ]
+        text_slots = min(MAX_TEXT_RULES, max_rules - len(matched_rules))
+        matched_rules += [
+            {"name": rule.name, "path": str(rule.path), "score": score}
+            for score, rule in by_text[:text_slots]
         ]
 
         matched_skills: list[dict[str, Any]] = []
@@ -294,6 +307,7 @@ class PlaybookAdapter:
             scored_skills: list[tuple[int, SkillEntry]] = []
             for skill in skills:
                 score = _score_text(tokens, f"{skill.name} {skill.description}")
+                score += _score_text(tokens, skill.name)
                 if skill.name.lower() in _normalize(query):
                     score += 6
                 if score > 0:
@@ -306,7 +320,6 @@ class PlaybookAdapter:
                         "path": str(skill.path),
                         "description": skill.description,
                         "score": score,
-                        "content": skill.body,
                     }
                 )
 

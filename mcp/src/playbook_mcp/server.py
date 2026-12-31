@@ -46,7 +46,8 @@ def create_server(
         """Encontra regras (por arquivo/assunto) e skills do playbook.
 
         Use para pedidos como "qual padrão vale aqui?", "como abro PR?",
-        "me ajuda a revisar ou detalhar issue".
+        "me ajuda a revisar ou detalhar issue". Achado sem ``content``: leia o
+        ``path`` ou chame de novo com ``skill_name``.
         """
         return engine.playbook_consult(query=query, file_paths=file_paths, skill_name=skill_name)
 

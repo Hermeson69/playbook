@@ -106,3 +106,24 @@ def test_learn_review_and_stack_status(tmp_path: Path) -> None:
     status = router.stack_status(str(tmp_path))
     assert status["playbook"]["skills_count"] >= 16
     assert status["brain"]["exists"] is False
+
+
+def test_memory_save_rejects_unknown_category(tmp_path: Path) -> None:
+    """Categoria inválida é erro, não vira nota em silêncio."""
+    result = _make_router(tmp_path).memory_save(str(tmp_path), "decisao", "Título", "Corpo")
+    assert result["status"] == "error"
+    assert "decision" in result["error"]
+
+
+def test_memory_save_does_not_duplicate_local_note(tmp_path: Path) -> None:
+    """Salvar a mesma nota duas vezes mantém uma só; corpo novo é outra nota."""
+    router = _make_router(tmp_path)
+    args = (str(tmp_path), "decision", "Sem login social")
+    router.memory_save(*args, "Fora do escopo.", approved=True)
+    again = router.memory_save(*args, "Fora do escopo.", approved=True)
+    note = tmp_path / "notas" / "decisoes.md"
+    assert again["status"] == "saved" and again["unchanged"] is True
+    assert note.read_text(encoding="utf-8").count("## Sem login social") == 1
+    router.memory_save(*args, "Fora do escopo.\nRever em março.", approved=True)
+    router.memory_save(*args, "Fora do escopo.", approved=True)
+    assert note.read_text(encoding="utf-8").count("## Sem login social") == 2

@@ -5,7 +5,7 @@ from typing import Any
 from playbook_mcp.brain_adapter import BrainAdapter, find_brain_dir
 from playbook_mcp.config import RuntimeConfig, load_project_scope
 from playbook_mcp.handoff_adapter import HandoffAdapter, collect_git_snapshot
-from playbook_mcp.memory_adapter import MemoryAdapter
+from playbook_mcp.memory_adapter import CATEGORY_DESTINATIONS, MemoryAdapter
 from playbook_mcp.playbook_adapter import PlaybookAdapter
 
 PRECEDENCE_ORDER: tuple[str, ...] = (
@@ -237,6 +237,10 @@ class UnifiedRouter:
                 decision_id=next_id,
             )
             return {"status": "saved" if res.get("saved") else "error", **res}
+
+        if kind not in CATEGORY_DESTINATIONS:
+            valid = ", ".join(("global_rule", "brain_decision", *CATEGORY_DESTINATIONS))
+            return {"status": "error", "error": f"Categoria inválida: {category!r}. Use {valid}."}
 
         wiki_path, mem_kind, tier, local_file = self.memory.destination_for(
             kind, title, target_path
