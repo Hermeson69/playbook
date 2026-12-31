@@ -276,10 +276,15 @@ printf '\nReferência quebrada: RF-999\n' >> "$bdir/brain/tarefas.md"
 ! python3 "$validador" "$bdir/brain" --nivel enxuto >/dev/null || { echo "ERRO brain: aceitou ID inexistente" >&2; exit 1; }
 echo "Brain: ok"
 
-# MCP: verifica sintaxe sempre e roda pytest quando o venv local existir.
+# MCP: verifica sintaxe sempre e roda pytest quando o venv local existir; no CI, exige o venv.
 repo_root="$(cd "$(dirname "$mem")/.." && pwd)"
 python3 -m py_compile "$repo_root"/mcp/src/playbook_mcp/*.py
 if [[ -x "$repo_root/mcp/.venv/bin/pytest" ]]; then
   "$repo_root/mcp/.venv/bin/pytest" -q "$repo_root/mcp"
+  echo "MCP: ok"
+elif [[ -n "${CI:-}" ]]; then
+  echo "ERRO MCP: falta mcp/.venv/bin/pytest no CI (rode uv sync --locked --directory mcp)" >&2
+  exit 1
+else
+  echo "MCP: sintaxe ok, testes pulados (rode uv sync --directory mcp)"
 fi
-echo "MCP: ok"
