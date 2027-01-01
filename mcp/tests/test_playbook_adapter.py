@@ -95,3 +95,29 @@ def test_consult_by_text_returns_pointers_not_bodies() -> None:
 
     by_file = adapter.consult(file_paths=["src/app.py"])
     assert all(rule["content"] for rule in by_file["rules"])
+
+
+@pytest.mark.parametrize(
+    ("path", "expects_fastapi", "expects_database"),
+    [
+        ("src/api/routers/orders.py", True, False),
+        ("app/api/routers/orders.py", True, False),
+        ("src/services/orders.py", True, False),
+        ("src/schemas/orders.py", True, False),
+        ("src/repositories/orders.py", True, True),
+        ("app/repositories/orders.py", True, True),
+        ("src/db/models/order.py", True, True),
+        ("app/db/models/order.py", True, True),
+        ("src/modules/orders/repository.py", True, True),
+        ("src/modules/orders/models.py", True, True),
+        ("migrations/versions/a.py", False, True),
+        ("alembic/versions/a.py", False, True),
+    ],
+)
+def test_consult_separates_fastapi_and_database_rules_by_layer(
+    path: str, expects_fastapi: bool, expects_database: bool
+) -> None:
+    """Separa regra geral do FastAPI e regra de banco conforme a camada do arquivo."""
+    matched = set(PlaybookAdapter(PLAYBOOK_ROOT).consult(file_paths=[path])["glob_matched_names"])
+    assert ("fastapi" in matched) is expects_fastapi
+    assert ("fastapi-database" in matched) is expects_database

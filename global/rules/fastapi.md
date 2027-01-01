@@ -2,11 +2,10 @@
 paths:
   - "src/{api,controllers,services,repositories,schemas,db,core,utils,queue,tasks,modules,routes,infra,shared}/**/*.py"
   - "app/{api,controllers,services,repositories,schemas,db,core,utils,queue,tasks}/**/*.py"
-  - "migrations/**/*.py"
-  - "alembic/**/*.py"
 ---
 # FastAPI
 Só vale se o projeto usar `fastapi`. O que o projeto já usa vence estas regras.
+Se o projeto usar `tempest-fastapi-sdk`, leia `~/.claude/skills/playbook/skills/api-endpoint/references/tempest-fastapi-sdk.md` antes de escrever código.
 
 ## Arquitetura e injeção de dependência
 - Raiz de código `src/` ou `app/` (confira qual existe). Fluxo: `router -> controller -> service -> repository`. Omita pastas que não são usadas (sem pacote placeholder).
@@ -17,7 +16,7 @@ Só vale se o projeto usar `fastapi`. O que o projeto já usa vence estas regras
 - Controller recebe services e resources, nunca a sessão. Service recebe repositories, nunca a sessão nem outro service. Repository não importa nem recebe outro repository.
 - Lógica compartilhada entre services vira método do repository dono do aggregate; orquestração entre agregados sobe para o controller.
 - Service e controller nunca importam `api/` (nem import local). Recursos de processo entram por parâmetro.
-- Evite containers de DI extras além de `Depends`. Fora de request (tasks, scripts, workers), use `@classmethod from_session(cls, session)` explicitamente como composition root.
+- Evite containers de DI além de `Depends`. Fora de request (tasks, scripts, workers), use `@classmethod from_session(cls, session)` explicitamente como composition root.
 - `lifespan` conecta e desconecta os recursos (db, cache, broker, scheduler) e gerencia startup/shutdown.
 
 ## Rotas e contrato HTTP
@@ -39,23 +38,3 @@ Só vale se o projeto usar `fastapi`. O que o projeto já usa vence estas regras
 - Exceção de domínio estende `AppException` (ou `AppError` do projeto), tem sufixo `Exception` e `code` próprio na classe. Não use `HTTPException` no service.
 - Erro 500 não expõe detalhe interno. Mensagem de erro/validação cita o campo, nunca o valor.
 - Título, descrição e versão do OpenAPI ficam no `Settings`, com versão tendo fonte única no `pyproject.toml`. Mudança de payload consumido por app é contrato: documente no `README.md`.
-
-## Banco e migrations (SQLAlchemy 2.0 async + Alembic)
-- SQLAlchemy 2.0 async: `Mapped[...]`, `mapped_column` e `select()`, nunca `session.query()` (1.x).
-- Nunca adicione `relationship()`, `back_populates`, `lazy="selectin"`, `selectinload()` ou `joinedload()` aos models. Mantenha models como colunas puras + FK com `ondelete="CASCADE"` (com índice na FK) e busque relações via queries explícitas em lote (`WHERE id IN`, agrupadas em `dict` O(1)) no repository.
-- Chave desconhecida em `filters` deve falhar com `422`: remova do dict campos de schema que não são colunas antes de repassar.
-- Para updates em model sem relationships, use `{c.name for c in model.__table__.columns}` em vez de `hasattr()`.
-- Para filtro por data compatível com SQLite e Postgres, use comparação de intervalo `datetime` (`>= inicio` e `< fim`), nunca `func.cast(col, Date)`.
-- Nomes de tabela e predicados de índice em fonte única (`db/configs/`), lidos pelo model, repository e migration.
-- Para fora vai o `public_id` quando o projeto usar `id` sequencial interno.
-- Escritas dependentes ficam na mesma transação. Mudança de schema só por migration gerada pelo Alembic, nunca escrita à mão; revise antes de aplicar e não edite migration já aplicada.
-- Mensagem `-m` de migration em inglês e `snake_case` ASCII. Renomear arquivo é `git mv` preservando o revision id. Confira head único (`alembic heads`) após merges em paralelo.
-- Todo model novo precisa ser importado no `env.py` do Alembic (senão gera migration vazia).
-
-## Quando o projeto usar `tempest-fastapi-sdk`
-- Não reimplemente o que o SDK entrega: auth, MFA, rate limit, health (`make_health_router`), paginação (`BasePaginationFilterSchema`/`BasePaginationSchema`/`paginate`), `BaseModel`, `BaseRepository[Model]`, `AppException`, `raises(...)`/`error_responses(...)`, redação de log, `session_dependency`, `TempestAPIRouter`.
-- Instale só os extras usados (`uv add "tempest-fastapi-sdk[auth,...]>=..."`).
-- Antes de escrever helper de infra, procure no SDK. Falta ou bug na fundação vira issue no SDK, não contorno local permanente.
-- `Settings` compõe mixins do SDK sem redeclarar campo (nem para trocar default), é singleton em `core.settings.settings`, e sobrescreve `production_violations()` chamando `super()`.
-- Use `sync_schema_async` no `lifespan` (recusa `drop_*` em banco com dados) quando adotado pelo projeto.
-- Em CI e antes de concluir, rode os comandos do CLI `tempest` disponíveis: `lint`, `fmt-check`, `type` strict, `test`, `lint-layers --strict`, `lint-schemas`, `openapi-errors --check`, `permissions --check`.

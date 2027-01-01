@@ -122,5 +122,5 @@ async def create_product(
 - Dinheiro em centavos inteiros ou `Decimal` com `Numeric(10, 2)`, nunca `float`.
 - Campo único: capture `IntegrityError`, faça `rollback` e lance a `AppException` de conflito (`409`).
 - Migration: gere pelo Alembic (slug em inglês, `snake_case` ASCII) e garanta o import do model no `env.py`.
-- Quando o projeto usa `tempest-fastapi-sdk`, reutilize `BaseModel`, `BaseRepository`, `make_health_router`, `paginate`, `AppException`, `raises(...)`, `@requires(...)`, auth/MFA e valide com `tempest lint-layers --strict`, `tempest lint-schemas`, `tempest openapi-errors --check` e `tempest permissions --check`.
+- Quando o projeto usa `tempest-fastapi-sdk`, leia [references/tempest-fastapi-sdk.md](references/tempest-fastapi-sdk.md) antes de escrever código.
 - Testes em todas as camadas afetadas (`schemas`, `models`, `repositories`, `services`, `controllers`), com docstring `Cenário:` / `Esperado:`, sem `def` aninhado nem `_helper` solto, e teste HTTP real (`TestClient`/`ASGITransport`).
