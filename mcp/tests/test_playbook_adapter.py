@@ -121,3 +121,19 @@ def test_consult_separates_fastapi_and_database_rules_by_layer(
     matched = set(PlaybookAdapter(PLAYBOOK_ROOT).consult(file_paths=[path])["glob_matched_names"])
     assert ("fastapi" in matched) is expects_fastapi
     assert ("fastapi-database" in matched) is expects_database
+
+
+def test_consult_matches_monorepo_relative_and_absolute_paths() -> None:
+    """Caminho relativo em monorepo casa as mesmas regras do absoluto."""
+    adapter = PlaybookAdapter(PLAYBOOK_ROOT)
+    relative = adapter.consult(file_paths=["apps/api/src/services/orders.py"])[
+        "glob_matched_names"
+    ]
+    dotted_relative = adapter.consult(file_paths=["./apps/api/src/services/orders.py"])[
+        "glob_matched_names"
+    ]
+    absolute = adapter.consult(file_paths=["/repo/apps/api/src/services/orders.py"])[
+        "glob_matched_names"
+    ]
+    assert relative == dotted_relative == absolute
+    assert {"fastapi", "backend-patterns", "backend-security"}.issubset(relative)
