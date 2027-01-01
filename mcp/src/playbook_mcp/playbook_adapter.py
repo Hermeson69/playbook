@@ -13,6 +13,7 @@ STOPWORDS: frozenset[str] = frozenset(
     "como que para pro isso uma esse essa com por dos das foi".split()
 )
 MAX_TEXT_RULES = 3
+CLAUDE_PLAYBOOK_PREFIX = "~/.claude/skills/playbook/"
 
 
 @dataclass(frozen=True)
@@ -230,18 +231,25 @@ class PlaybookAdapter:
             )
         return entries
 
+    def _rewrite_playbook_paths(self, content: str) -> str:
+        """Reescreve referências ``~/.claude/skills/playbook/`` para ``playbook_root``."""
+        root = str(self.playbook_root).rstrip("/")
+        return content.replace(CLAUDE_PLAYBOOK_PREFIX, f"{root}/")
+
     def consult(
         self,
         query: str = "",
         file_paths: list[str] | None = None,
         skill_name: str = "",
-        max_rules: int = 6,
+        max_rules: int = 8,
         max_skills: int = 3,
     ) -> dict[str, Any]:
         """Seleciona regras e skills aderentes aos arquivos e à intenção.
 
         O corpo (``content``) só vem em regra que casou por arquivo e em skill
-        pedida por ``skill_name``; o resto traz o ``path`` para ler sob demanda.
+        pedida por ``skill_name``, com o prefixo ``~/.claude/skills/playbook/``
+        convertido para ``playbook_root``; o resto traz o ``path`` para ler sob
+        demanda.
 
         Args:
             query (str): Pedido em linguagem natural.
@@ -275,7 +283,12 @@ class PlaybookAdapter:
         by_file = [item for item in scored_rules if item[1].name in glob_matched_names]
         by_text = [item for item in scored_rules if item[1].name not in glob_matched_names]
         matched_rules: list[dict[str, Any]] = [
-            {"name": rule.name, "path": str(rule.path), "score": score, "content": rule.body}
+            {
+                "name": rule.name,
+                "path": str(rule.path),
+                "score": score,
+                "content": self._rewrite_playbook_paths(rule.body),
+            }
             for score, rule in by_file[:max_rules]
         ]
         text_slots = min(MAX_TEXT_RULES, max_rules - len(matched_rules))
@@ -295,7 +308,7 @@ class PlaybookAdapter:
                             "name": skill.name,
                             "path": str(skill.path),
                             "description": skill.description,
-                            "content": skill.body,
+                            "content": self._rewrite_playbook_paths(skill.body),
                         }
                     )
                     break

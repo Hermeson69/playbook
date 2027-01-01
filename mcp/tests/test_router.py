@@ -3,6 +3,8 @@
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from playbook_mcp.config import RuntimeConfig
 from playbook_mcp.memory_adapter import MemoryAdapter
 from playbook_mcp.router import PRECEDENCE_ORDER, UnifiedRouter
@@ -161,3 +163,23 @@ def test_memory_save_rejects_blank_title_or_content(tmp_path: Path) -> None:
         assert res["error"]
     assert calls == []
     assert not (tmp_path / "notas").exists()
+
+
+@pytest.mark.parametrize(
+    "file_path",
+    ["src/db/base.py", "src/repositories/orders.py"],
+)
+def test_context_brief_returns_content_for_all_glob_matched_rules(
+    tmp_path: Path, file_path: str
+) -> None:
+    """
+    Cenário: context_brief para arquivo de banco ou repositório que casa mais de 5 regras.
+    Esperado: todas as regras em playbook.glob_matched_names vêm em playbook.rules com content.
+    """
+    router = _make_router(tmp_path)
+    brief = router.context_brief(str(tmp_path), file_paths=[file_path])
+    playbook = brief["playbook"]
+    rules_with_content = {
+        rule["name"] for rule in playbook["rules"] if rule.get("content")
+    }
+    assert rules_with_content == set(playbook["glob_matched_names"])

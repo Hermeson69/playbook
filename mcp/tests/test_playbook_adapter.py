@@ -137,3 +137,45 @@ def test_consult_matches_monorepo_relative_and_absolute_paths() -> None:
     ]
     assert relative == dotted_relative == absolute
     assert {"fastapi", "backend-patterns", "backend-security"}.issubset(relative)
+
+
+@pytest.mark.parametrize(
+    "file_path",
+    ["src/db/base.py", "src/repositories/orders.py"],
+)
+def test_consult_returns_content_for_all_glob_matched_rules(file_path: str) -> None:
+    """
+    Cenário: consulta ao playbook para arquivos que casam com regras de banco e backend.
+    Esperado: todas as regras em glob_matched_names retornam com content preenchido.
+    """
+    result = PlaybookAdapter(PLAYBOOK_ROOT).consult(file_paths=[file_path])
+    rules_with_content = {
+        rule["name"] for rule in result["rules"] if rule.get("content")
+    }
+    assert rules_with_content == set(result["glob_matched_names"])
+
+
+def test_consult_rewrites_playbook_prefix_in_rule_content() -> None:
+    """
+    Cenário: consult para src/services/orders.py retornando a regra fastapi.
+    Esperado: content não tem o prefixo do Claude Code e aponta para arquivo existente sob PLAYBOOK_ROOT.
+    """
+    result = PlaybookAdapter(PLAYBOOK_ROOT).consult(file_paths=["src/services/orders.py"])
+    fastapi_rule = next(rule for rule in result["rules"] if rule["name"] == "fastapi")
+    expected_ref = PLAYBOOK_ROOT / "skills/api-endpoint/references/tempest-fastapi-sdk.md"
+    assert "~/.claude/skills/playbook/" not in fastapi_rule["content"]
+    assert str(expected_ref) in fastapi_rule["content"]
+    assert expected_ref.is_file()
+
+
+def test_consult_rewrites_playbook_prefix_in_skill_content() -> None:
+    """
+    Cenário: consult com skill_name='git-pr'.
+    Esperado: content não tem o prefixo do Claude Code e aponta para template existente sob PLAYBOOK_ROOT.
+    """
+    result = PlaybookAdapter(PLAYBOOK_ROOT).consult(skill_name="git-pr")
+    skill = result["skills"][0]
+    expected_template = PLAYBOOK_ROOT / "templates/pull-request.md"
+    assert "~/.claude/skills/playbook/" not in skill["content"]
+    assert str(expected_template) in skill["content"]
+    assert expected_template.is_file()
