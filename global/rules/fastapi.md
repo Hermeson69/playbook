@@ -38,3 +38,5 @@ Se o projeto usar `tempest-fastapi-sdk`, leia `~/.claude/skills/playbook/skills/
 - Exceção de domínio estende `AppException` (ou `AppError` do projeto), tem sufixo `Exception` e `code` próprio na classe. Não use `HTTPException` no service.
 - Erro 500 não expõe detalhe interno. Mensagem de erro/validação cita o campo, nunca o valor.
 - Título, descrição e versão do OpenAPI ficam no `Settings`, com versão tendo fonte única no `pyproject.toml`. Mudança de payload consumido por app é contrato: documente no `README.md`.
+- Chave desconhecida em `filters` deve falhar com `422`: remova do dict campos de schema que não são colunas antes de repassar.
+- Para fora vai o `public_id` quando o projeto usar `id` sequencial interno.

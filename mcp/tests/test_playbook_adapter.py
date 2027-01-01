@@ -110,6 +110,14 @@ def test_consult_by_text_returns_pointers_not_bodies() -> None:
         ("app/db/models/order.py", True, True),
         ("src/modules/orders/repository.py", True, True),
         ("src/modules/orders/models.py", True, True),
+        ("src/modules/orders/models/order.py", True, True),
+        ("src/modules/orders/repository/order.py", True, True),
+        ("src/infra/database/session.py", True, True),
+        ("src/shared/db/base.py", True, True),
+        ("src/core/database.py", True, True),
+        ("app/core/database.py", True, True),
+        ("src/modules/orders/service.py", True, False),
+        ("src/core/config.py", True, False),
         ("migrations/versions/a.py", False, True),
         ("alembic/versions/a.py", False, True),
     ],
@@ -141,7 +149,16 @@ def test_consult_matches_monorepo_relative_and_absolute_paths() -> None:
 
 @pytest.mark.parametrize(
     "file_path",
-    ["src/db/base.py", "src/repositories/orders.py"],
+    [
+        "src/db/base.py",
+        "src/repositories/orders.py",
+        "src/modules/orders/models/order.py",
+        "src/modules/orders/repository/order.py",
+        "src/infra/database/session.py",
+        "src/shared/db/base.py",
+        "src/core/database.py",
+        "app/core/database.py",
+    ],
 )
 def test_consult_returns_content_for_all_glob_matched_rules(file_path: str) -> None:
     """
