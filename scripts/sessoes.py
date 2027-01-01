@@ -55,7 +55,8 @@ SEM_ACENTO = SemAcento()
 
 
 def limpar(texto: str) -> str:
-    """Tira o que o agente injetou, mascara segredo e junta em uma linha."""
+    """Normaliza para NFC, tira o que o agente injetou, mascara segredo e junta em uma linha."""
+    texto = unicodedata.normalize("NFC", texto)
     texto = CONTROLE.sub(" ", INJETADO.sub(" ", texto))
     texto = ATRIBUICAO.sub(r"\1[oculto]", SEGREDO.sub("[oculto]", texto))
     return " ".join(texto.replace("<USER_REQUEST>", " ").replace("</USER_REQUEST>", " ").split())
@@ -153,7 +154,7 @@ def recorte(texto: str, posicao: int, tamanho: int) -> str:
 
 def buscar(termo: str, raizes: list[str], sessao: str | None) -> None:
     """Mostra os trechos em que todas as palavras do termo aparecem na mesma fala."""
-    palavras = termo.translate(SEM_ACENTO).split()
+    palavras = unicodedata.normalize("NFC", termo).translate(SEM_ACENTO).split()
     if not any(len(p) >= 3 for p in palavras):
         sys.exit("ERRO: use ao menos uma palavra com 3 letras ou mais.")
     atual = os.environ.get("CLAUDE_CODE_SESSION_ID")
