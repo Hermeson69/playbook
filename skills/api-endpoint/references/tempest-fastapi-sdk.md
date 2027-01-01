@@ -6,3 +6,5 @@
 - `Settings` compõe mixins do SDK sem redeclarar campo (nem para trocar default), é singleton em `core.settings.settings`, e sobrescreve `production_violations()` chamando `super()`.
 - Use `sync_schema_async` no `lifespan` (recusa `drop_*` em banco com dados) quando adotado pelo projeto.
 - Em CI e antes de concluir, rode os comandos do CLI `tempest` disponíveis: `lint`, `fmt-check`, `type` strict, `test`, `lint-layers --strict`, `lint-schemas`, `openapi-errors --check`, `permissions --check`.
+- Rota que lista linhas ganha teste contra N+1 (SDK >= 1.20), com três linhas ou mais no banco: `with assert_no_repeated_queries(engine):`, de `tempest_fastapi_sdk.testing`.
+- Ao mexer em query de rota existente (SDK >= 1.20), meça antes e depois: `tempest bench "GET /api/x" --save base.json` e `--compare base.json`, que falha se a rota passar a rodar mais queries. Use banco de desenvolvimento, e `--allow-writes` só se o usuário pedir.
