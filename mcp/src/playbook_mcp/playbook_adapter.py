@@ -143,12 +143,8 @@ def matches_any_pattern(file_path: str, patterns: tuple[str, ...]) -> int:
         int: Pontuação positiva de especificidade ou ``0`` quando nada casa.
     """
     normalized = file_path.replace("\\", "/").removeprefix("./")
-    candidates = [normalized]
-    if normalized.startswith("/"):
-        parts = normalized.strip("/").split("/")
-        candidates = ["/".join(parts[i:]) for i in range(len(parts))]
-    elif "/" in normalized:
-        candidates.append(normalized.split("/", 1)[1])
+    parts = normalized.strip("/").split("/")
+    candidates = ["/".join(parts[i:]) for i in range(len(parts))]
     best = 0
     for raw_pattern in patterns:
         specificity = _pattern_specificity(raw_pattern)
