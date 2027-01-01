@@ -1,6 +1,6 @@
 ---
 name: expo-screen
-description: Use somente quando a tela ainda não existe e precisa ser criada do zero em app Expo ou React Native com pastas por feature. Pedidos como "cria a tela de X", "faz a tela de detalhes", "adiciona uma aba de Y", "nova screen no app". Cor, texto, botão, layout ou bug de tela que já existe não é caso desta skill, nem página web.
+description: 'Cria do zero tela nova em app Expo ou React Native. Pedidos: "cria a tela de X", "adiciona uma aba de Y", "nova screen no app". Não use para ajuste ou bug em tela existente, nem para página web.'
 ---
 # Tela nova no app
 

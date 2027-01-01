@@ -1,6 +1,6 @@
 ---
 name: pr-comment
-description: "Posta os achados de uma revisão como comentários inline no PR do GitHub, ancorados nas linhas, em tom direto e um parágrafo curto por comentário. Dispara quando o usuário pedir \"comenta no PR\", \"posta os comentários\", \"manda os achados pro PR\", \"comenta inline\", \"deixa review no PR\". Não faz a revisão: recebe achados prontos e os publica."
+description: 'Posta achados de revisão como comentários inline no PR do GitHub. Pedidos: "comenta no PR", "posta os comentários", "manda os achados pro PR", "deixa review no PR". Não use para revisar: só publica achados prontos.'
 argument-hint: "<PR_NUMBER|link> (opcional; sem argumento usa o PR da branch atual)"
 allowed-tools:
   - Bash

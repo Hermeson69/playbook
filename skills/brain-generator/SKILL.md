@@ -1,6 +1,6 @@
 ---
 name: brain-generator
-description: "Gera, atualiza ou enxuga o 'brain' de um projeto: uma pasta brain/ de Markdown (spec-driven development) versionada no git, com IDs rastreáveis (S/RF/RNF/T/P/D/Q) e validação por script. Use quando o usuário pedir para criar, atualizar, enxugar ou otimizar o brain, falar em SDD ou spec-driven, ou enviar briefing, PDF, reunião, planilha ou proposta querendo virar spec, plano e tarefas para agentes. Respeita CLAUDE.md/AGENTS.md, ai-memory e GitHub Issues."
+description: 'Gera, atualiza ou enxuga o brain (SDD / spec-driven) de um projeto a partir de briefing, PDF, reunião, planilha ou proposta. Use ao pedir para criar, atualizar, enxugar ou otimizar o brain, ou virar spec, plano e tarefas.'
 argument-hint: "[criar | atualizar | otimizar] [fonte ou pasta, opcional]"
 metadata:
   author: JM3L0 (adaptado para o playbook)

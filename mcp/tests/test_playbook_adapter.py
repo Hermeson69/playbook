@@ -97,6 +97,40 @@ def test_consult_by_text_returns_pointers_not_bodies() -> None:
     assert all(rule["content"] for rule in by_file["rules"])
 
 
+@pytest.mark.parametrize(
+    ("path", "expects_fastapi", "expects_database"),
+    [
+        ("src/api/routers/orders.py", True, False),
+        ("app/api/routers/orders.py", True, False),
+        ("src/services/orders.py", True, False),
+        ("src/schemas/orders.py", True, False),
+        ("src/repositories/orders.py", True, True),
+        ("app/repositories/orders.py", True, True),
+        ("src/db/models/order.py", True, True),
+        ("app/db/models/order.py", True, True),
+        ("src/modules/orders/repository.py", True, True),
+        ("src/modules/orders/models.py", True, True),
+        ("src/modules/orders/models/order.py", True, True),
+        ("src/modules/orders/repository/order.py", True, True),
+        ("src/infra/database/session.py", True, True),
+        ("src/shared/db/base.py", True, True),
+        ("src/core/database.py", True, True),
+        ("app/core/database.py", True, True),
+        ("src/modules/orders/service.py", True, False),
+        ("src/core/config.py", True, False),
+        ("migrations/versions/a.py", False, True),
+        ("alembic/versions/a.py", False, True),
+    ],
+)
+def test_consult_separates_fastapi_and_database_rules_by_layer(
+    path: str, expects_fastapi: bool, expects_database: bool
+) -> None:
+    """Separa regra geral do FastAPI e regra de banco conforme a camada do arquivo."""
+    matched = set(PlaybookAdapter(PLAYBOOK_ROOT).consult(file_paths=[path])["glob_matched_names"])
+    assert ("fastapi" in matched) is expects_fastapi
+    assert ("fastapi-database" in matched) is expects_database
+
+
 def test_consult_matches_monorepo_relative_and_absolute_paths() -> None:
     """Caminho relativo em monorepo casa as mesmas regras do absoluto."""
     adapter = PlaybookAdapter(PLAYBOOK_ROOT)
@@ -111,3 +145,54 @@ def test_consult_matches_monorepo_relative_and_absolute_paths() -> None:
     ]
     assert relative == dotted_relative == absolute
     assert {"fastapi", "backend-patterns", "backend-security"}.issubset(relative)
+
+
+@pytest.mark.parametrize(
+    "file_path",
+    [
+        "src/db/base.py",
+        "src/repositories/orders.py",
+        "src/modules/orders/models/order.py",
+        "src/modules/orders/repository/order.py",
+        "src/infra/database/session.py",
+        "src/shared/db/base.py",
+        "src/core/database.py",
+        "app/core/database.py",
+    ],
+)
+def test_consult_returns_content_for_all_glob_matched_rules(file_path: str) -> None:
+    """
+    Cenário: consulta ao playbook para arquivos que casam com regras de banco e backend.
+    Esperado: todas as regras em glob_matched_names retornam com content preenchido.
+    """
+    result = PlaybookAdapter(PLAYBOOK_ROOT).consult(file_paths=[file_path])
+    rules_with_content = {
+        rule["name"] for rule in result["rules"] if rule.get("content")
+    }
+    assert rules_with_content == set(result["glob_matched_names"])
+
+
+def test_consult_rewrites_playbook_prefix_in_rule_content() -> None:
+    """
+    Cenário: consult para src/services/orders.py retornando a regra fastapi.
+    Esperado: content não tem o prefixo do Claude Code e aponta para arquivo existente sob PLAYBOOK_ROOT.
+    """
+    result = PlaybookAdapter(PLAYBOOK_ROOT).consult(file_paths=["src/services/orders.py"])
+    fastapi_rule = next(rule for rule in result["rules"] if rule["name"] == "fastapi")
+    expected_ref = PLAYBOOK_ROOT / "skills/api-endpoint/references/tempest-fastapi-sdk.md"
+    assert "~/.claude/skills/playbook/" not in fastapi_rule["content"]
+    assert str(expected_ref) in fastapi_rule["content"]
+    assert expected_ref.is_file()
+
+
+def test_consult_rewrites_playbook_prefix_in_skill_content() -> None:
+    """
+    Cenário: consult com skill_name='git-pr'.
+    Esperado: content não tem o prefixo do Claude Code e aponta para template existente sob PLAYBOOK_ROOT.
+    """
+    result = PlaybookAdapter(PLAYBOOK_ROOT).consult(skill_name="git-pr")
+    skill = result["skills"][0]
+    expected_template = PLAYBOOK_ROOT / "templates/pull-request.md"
+    assert "~/.claude/skills/playbook/" not in skill["content"]
+    assert str(expected_template) in skill["content"]
+    assert expected_template.is_file()

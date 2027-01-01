@@ -1,6 +1,6 @@
 ---
 name: detail-issue
-description: Expande uma issue curta do GitHub/GitLab em uma especificação detalhada e ancorada no código. Dispara quando o usuário pedir "detalhar uma issue", "detalhar essa issue", "analisar e detalhar", "expandir a issue", "detail this issue", "flesh out the issue", ou colar um link/número de issue pedindo mais detalhe. Investiga o código, expõe defeitos, pergunta decisões de produto, escreve o body em PT-BR e atualiza a issue.
+description: 'Expande uma issue curta do GitHub/GitLab em especificação ancorada no código. Pedidos: "detalhar uma issue", "analisar e detalhar", "expandir a issue", "detail this issue", "flesh out the issue", ou link/número pedindo detalhe.'
 allowed-tools:
   - Bash
   - Read

@@ -1,6 +1,6 @@
 ---
 name: api-endpoint
-description: Use quando for criar endpoint, rota ou módulo novo em API Express ou FastAPI (organizada por camada ou em src/modules). Pedidos como "cria o endpoint de X", "faz o CRUD de produtos", "módulo de pedidos na API", "rota para listar Y". Não use para corrigir bug em endpoint existente nem para mudar só o banco.
+description: 'Cria endpoint, rota ou módulo novo em API Express ou FastAPI. Pedidos: "cria o endpoint de X", "faz o CRUD de produtos", "módulo de pedidos na API", "rota para listar Y". Não use para bug em endpoint existente nem só banco.'
 ---
 # Endpoint ou módulo novo na API
 
@@ -122,5 +122,5 @@ async def create_product(
 - Dinheiro em centavos inteiros ou `Decimal` com `Numeric(10, 2)`, nunca `float`.
 - Campo único: capture `IntegrityError`, faça `rollback` e lance a `AppException` de conflito (`409`).
 - Migration: gere pelo Alembic (slug em inglês, `snake_case` ASCII) e garanta o import do model no `env.py`.
-- Quando o projeto usa `tempest-fastapi-sdk`, reutilize `BaseModel`, `BaseRepository`, `make_health_router`, `paginate`, `AppException`, `raises(...)`, `@requires(...)`, auth/MFA e valide com `tempest lint-layers --strict`, `tempest lint-schemas`, `tempest openapi-errors --check` e `tempest permissions --check`.
+- Quando o projeto usa `tempest-fastapi-sdk`, leia [references/tempest-fastapi-sdk.md](references/tempest-fastapi-sdk.md) antes de escrever código.
 - Testes em todas as camadas afetadas (`schemas`, `models`, `repositories`, `services`, `controllers`), com docstring `Cenário:` / `Esperado:`, sem `def` aninhado nem `_helper` solto, e teste HTTP real (`TestClient`/`ASGITransport`).

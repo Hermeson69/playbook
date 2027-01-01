@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Use quando for passar trabalho para outro agente (agy, Codex, Copilot, Claude) ou outra sessão, por qualquer canal, ou retomar e revisar o que voltou. Pedidos como "passa isso pro agy", "faz o handoff", "prepara o prompt para o agy", "retoma de onde parou", "o agy terminou, revisa". Define quem planeja, codifica, revisa e commita. O texto vai direto ao agente e o ai-memory, quando disponível, guarda o handoff entre sessões. Não use para plano que você mesmo vai executar nem para gravar regra.
+description: 'Passa trabalho para outro agente ou sessão, ou retoma e revisa o que voltou. Pedidos: "passa isso pro agy", "faz o handoff", "retoma de onde parou", "o agy terminou, revisa". Não use para plano que você mesmo vai executar nem para gravar regra.'
 argument-hint: "[passar | retomar] [assunto, opcional]"
 ---
 # Handoff

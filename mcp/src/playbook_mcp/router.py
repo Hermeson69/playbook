@@ -80,7 +80,7 @@ class UnifiedRouter:
                 "matches": self.brain.search_text(brain_dir, query, limit=5) if query else [],
             }
 
-        playbook_hits = self.playbook.consult(query=query, file_paths=file_paths, max_rules=5, max_skills=2)
+        playbook_hits = self.playbook.consult(query=query, file_paths=file_paths, max_rules=8, max_skills=2)
         memory_brief = self.memory.briefing(scope)
         memory_hits = (
             self.memory.search(scope, query=query, limit=5) if query.strip() else None

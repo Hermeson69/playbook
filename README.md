@@ -96,7 +96,8 @@ Cada arquivo entra no contexto só quando o Claude abre um arquivo que combina.
 | `express` | API Express 5: tipagem, camadas, contrato HTTP, tempo, erros, async e logs |
 | `drizzle` | Schema, repositories e migrations |
 | `python` | `.py` (tipagem, docstrings, estrutura, tempo, erros, async e logs) |
-| `fastapi` | Camadas, DI, contrato HTTP, SQLAlchemy sem `relationship()` e seção opcional do `tempest-fastapi-sdk` |
+| `fastapi` | Camadas, DI, contrato HTTP, schemas, erros e ponteiro para `tempest-fastapi-sdk` |
+| `fastapi-database` | Models SQLAlchemy 2.0 async sem `relationship()`, queries em lote, repositories e migrations Alembic |
 | `backend-patterns` | Transações, outbox, webhooks, fluxos financeiros, storage, filas e Web Push + SSE |
 | `backend-security` | Auth, escopo 404, guards, LGPD, auditoria e logs sem PII |
 | `backend-testing` | Suíte pytest, docstring `Cenário`/`Esperado`, test doubles e invariantes estruturais |

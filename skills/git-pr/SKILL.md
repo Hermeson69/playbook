@@ -1,6 +1,6 @@
 ---
 name: git-pr
-description: Use antes de abrir ou editar PR, escrever título ou body de PR, comentar, ler ou fechar issue no GitHub, e depois do merge, para limpar as branches. Traz o template global de PR em PT-BR, a keyword de fechamento em inglês e o workaround REST para o erro de Projects classic no gh pr edit / gh issue view|close.
+description: 'Gerencia PRs, issues no GitHub e limpeza pós-merge. Use antes de abrir ou editar PR, escrever título ou body de PR, comentar, ler ou fechar issue, e para limpar branches depois do merge.'
 ---
 
 # PR, issue e workarounds do `gh`
@@ -10,12 +10,14 @@ Use sempre antes de abrir ou editar PR, comentar ou fechar issue no GitHub.
 ## Template e título de PR
 
 - Leia o modelo em `~/.claude/skills/playbook/templates/pull-request.md` e mantenha a ordem das seções.
-- Título padrão: `<tipo>: <descrição em minúsculas>` (Conventional Commits), salvo convenção própria do repositório no `CLAUDE.md` dele.
+- Título no formato `tipo(escopo): descrição` em minúsculas, imperativo e sem ponto final; título e corpo do PR em português, salvo convenção própria do repositório no `CLAUDE.md` dele.
+- Base: branch de integração do repositório (`dev`, se existir). PR empilhado aponta para a branch anterior e informa a ordem de merge na NOTA.
 - A tabela `Tem Script? | Novas Env Vars` é a primeira linha do body, com valores `Sim` ou `Não`.
 - O bloco `> :warning: **NOTA**` resume o que importa antes do merge (migration, ordem de PR empilhado, restrição, o que não foi testado).
 - Preencha sempre as três listas finais (`Novas Variáveis de Ambiente`, `Novos Scripts e/ou Tarefas de Background`, `Novas Dependências`), mesmo com `Nenhuma`.
 - Em "Validação local executada", liste apenas o que realmente rodou e diga explicitamente o que não foi executado.
 - Nunca termine o PR com selo de ferramenta ou atribuição de IA.
+- Ao trabalhar a partir de uma issue com checklist, marque cada `- [x]` assim que a fase terminar.
 
 ## Keyword de fechamento de issue
 

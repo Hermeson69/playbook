@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Agrupa mudanças não commitadas em commits lógicos e escreve as mensagens no padrão do repositório. Dispara quando o usuário pedir "commita", "faz o commit", "organiza os commits", "gera a mensagem de commit", "/commit". Analisa o diff, propõe o agrupamento para aprovação antes de executar e nunca se adiciona como coautor.
+description: 'Agrupa mudanças em commits lógicos no padrão do repositório. Pedidos: "commita", "organiza os commits", "gera a mensagem de commit", "/commit".'
 allowed-tools:
   - Bash
   - Read
@@ -20,7 +20,7 @@ Nesta ordem, o primeiro que existir vence:
 
 1. `CLAUDE.md` do repositório (e o do subdiretório da área tocada, se houver).
 2. `git log --oneline -30` para seguir o padrão real do histórico.
-3. Default global: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`), descrição em minúsculas, no imperativo e sem ponto final.
+3. Default global: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `style:`, `test:`, `chore:`), descrição em minúsculas, no imperativo e sem ponto final. Idioma do commit: o do histórico do repo; repo novo: inglês.
 
 ## 2. Agrupe por responsabilidade
 
@@ -42,4 +42,6 @@ Nesta ordem, o primeiro que existir vence:
 - Não commite arquivos gerados, `__pycache__`, `.env`, artefatos de build ou segredos. Avise se aparecerem no diff.
 - Corpo do commit apenas quando o porquê não for óbvio pelo assunto.
 - Mudança docs-only em pacote publicado: prefixo `docs:`, sem bump de versão nem tag.
+- Issue relacionada: `Refs #123` no fim da mensagem quando houver issue.
+- Nunca faça force push em branch compartilhada (`main`, `dev`, `develop`, `qa`, ou branch de colega).
 - Push apenas quando o usuário pedir.

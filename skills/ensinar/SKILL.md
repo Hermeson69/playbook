@@ -1,6 +1,6 @@
 ---
 name: ensinar
-description: Use quando eu quiser entender onde o trabalho que você acabou de fazer fugiu das regras de convenção (código, commit, branch ou PR). Pedidos como "me ensina o que você fez fora do padrão", "o que não segue as convenções?", "por que isso está fora da regra?", "/playbook:ensinar". Não use para caçar bug (é o contestar) nem para criar regra nova (é o aprender).
+description: 'Explica onde o trabalho fugiu das regras de convenção (código, commit, branch ou PR). Pedidos: "me ensina o que você fez fora do padrão", "o que não segue as convenções?", "por que isso está fora da regra?", "/playbook:ensinar". Não use para caçar bug (contestar) nem criar regra nova (aprender).'
 argument-hint: "[arquivo, commit ou PR, opcional]"
 ---
 # Ensinar
