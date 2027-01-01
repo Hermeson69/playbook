@@ -1,6 +1,6 @@
 ---
 name: drizzle-migration
-description: Use quando for mudar o banco em projeto com Drizzle, como criar tabela, adicionar, renomear ou remover coluna, enum ou índice, ou quando o drizzle-kit gerar SQL estranho. Pedidos como "adiciona a coluna X", "renomeia o campo Y", "cria a tabela Z", "gera a migration". Não use para query nem para Alembic.
+description: 'Altera schema e migrations em projeto com Drizzle (tabela, coluna, enum, índice ou SQL estranho do drizzle-kit). Pedidos: "adiciona a coluna X", "renomeia o campo Y", "cria a tabela Z", "gera a migration". Não use para query nem Alembic.'
 ---
 # Mudança de banco com Drizzle
 

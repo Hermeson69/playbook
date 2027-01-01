@@ -1,6 +1,6 @@
 ---
 name: web-page
-description: Use somente quando a página ou rota ainda não existe e precisa ser criada em site React (Vite, React Router) organizado em src/modules. Pedidos como "cria a página de contato", "nova rota /sobre", "faz a página de produtos do site". Seção, texto ou estilo de página que já existe não é caso desta skill, nem tela de app Expo.
+description: 'Cria página ou rota nova em site React. Pedidos: "cria a página de contato", "nova rota /sobre". Não use para alterar página existente nem para tela de app Expo.'
 ---
 # Página nova no site
 

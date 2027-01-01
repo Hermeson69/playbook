@@ -1,6 +1,6 @@
 ---
 name: api-endpoint
-description: Use quando for criar endpoint, rota ou módulo novo em API Express ou FastAPI (organizada por camada ou em src/modules). Pedidos como "cria o endpoint de X", "faz o CRUD de produtos", "módulo de pedidos na API", "rota para listar Y". Não use para corrigir bug em endpoint existente nem para mudar só o banco.
+description: 'Cria endpoint, rota ou módulo novo em API Express ou FastAPI. Pedidos: "cria o endpoint de X", "faz o CRUD de produtos", "módulo de pedidos na API", "rota para listar Y". Não use para bug em endpoint existente nem só banco.'
 ---
 # Endpoint ou módulo novo na API
 

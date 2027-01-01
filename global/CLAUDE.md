@@ -13,23 +13,14 @@
 - Corrija a causa raiz: não mascare erro com `try/except`, `continue` ou fallback silencioso.
 - Nunca invente ou omita resultado: diga exatamente o que rodou e o que não rodou.
 
-# Commits e branches
-- Conventional Commits: `tipo(escopo): descrição` em minúsculas, imperativo, sem ponto final.
-- Tipos: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`.
-- Idioma do commit: o do histórico do repo. Repo novo: inglês.
-- Issue relacionada: `Refs #123` no fim. Para fechar issue pelo PR, use keyword em inglês (`Closes #123`).
+# Commits, branches e PRs
+- Antes de commitar, use a skill `commit`; antes de abrir ou editar PR, mexer em issue ou limpar branch depois do merge, a `git-pr`.
+- Commit e título de PR no formato `tipo(escopo): descrição`, em minúsculas, imperativo, sem ponto final.
 - Sem `Co-Authored-By` nem "Generated with Claude Code" em commit ou PR, salvo pedido explícito.
 - Nunca faça force push em branch compartilhada (`main`, `dev`, `develop`, `qa`, ou branch de colega).
-- Em tarefas paralelas, use um `git worktree` por tarefa; ao finalizar, remova o worktree.
-- Depois do merge, apague a branch no GitHub e a local, pelo nome exato (nunca por prefixo). PR empilhado em cima dela: mude a base dele antes de apagar.
+- Em tarefas paralelas, use um `git worktree` por tarefa, removido ao finalizar.
+- Branch só se apaga depois do merge e pelo nome exato, nunca por prefixo.
 
 # Trabalho com outro agente
 - Você planeja, revisa e commita; o outro agente escreve todo o código e não commita. Push, PR e merge só com o usuário.
 - Branch nova, uma tarefa por vez, texto enviado direto (sem arquivo de handoff). Passo a passo na skill `handoff`.
-
-# Pull requests e issues
-- Antes de abrir um PR, leia `~/.claude/skills/playbook/templates/pull-request.md` e siga o modelo.
-- Título no formato de commit; título e corpo em português (salvo convenção própria do repositório).
-- Base: a branch de integração do repo (`dev`, se existir). PR empilhado aponta para a branch anterior e diz a ordem de merge na NOTA.
-- Em "Validação local", liste só o que rodou de verdade e diga o que não foi executado.
-- Ao trabalhar a partir de uma issue com checklist, marque cada `- [x]` assim que a fase terminar.

@@ -1,6 +1,6 @@
 ---
 name: lembrar
-description: Use quando eu pedir para guardar algo deste projeto para as próximas sessões, como regra de negócio, decisão ou onde o trabalho parou, ou para achar o que já fizemos em sessão passada. Pedidos como "lembra disso", "guarda essa regra do negócio", "anota onde paramos", "salva o contexto", "como a gente resolveu X?". Usa o ai-memory quando disponível e cai no markdown local (memoria.sh) como fallback. Não use para regra que vale em todos os projetos (é o aprender) nem para passar tarefa a outro agente (é o handoff).
+description: 'Guarda regra de negócio, decisão ou ponto de parada deste projeto e busca sessões passadas. Pedidos: "lembra disso", "guarda essa regra do negócio", "anota onde paramos", "como a gente resolveu X?". Não use para regra global (aprender) nem para delegar a outro agente (handoff).'
 argument-hint: "[assunto, opcional]"
 ---
 # Lembrar

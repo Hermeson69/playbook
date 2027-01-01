@@ -1,6 +1,6 @@
 ---
 name: delegate-pane
-description: Abre uma aba ou pane ao lado (Herdr ou tmux) e entrega uma tarefa a outro agente (opencode, Claude Code ou Antigravity), direto pelo terminal. Dispara quando o usuário pedir "delega pro opencode", "manda o opencode implementar", "abre uma pane com o claude", "delega pro antigravity", "manda o agy fazer", "delega numa pane ao lado", "/delegate-pane".
+description: 'Abre aba ou pane ao lado e delega uma tarefa a outro agente (opencode, Claude Code, Antigravity). Pedidos: "delega pro opencode", "abre uma pane com o claude", "delega pro antigravity", "manda o agy fazer", "delega numa pane ao lado", "/delegate-pane".'
 allowed-tools:
   - Bash
   - Read
