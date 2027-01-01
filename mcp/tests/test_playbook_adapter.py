@@ -95,3 +95,19 @@ def test_consult_by_text_returns_pointers_not_bodies() -> None:
 
     by_file = adapter.consult(file_paths=["src/app.py"])
     assert all(rule["content"] for rule in by_file["rules"])
+
+
+def test_consult_matches_monorepo_relative_and_absolute_paths() -> None:
+    """Caminho relativo em monorepo casa as mesmas regras do absoluto."""
+    adapter = PlaybookAdapter(PLAYBOOK_ROOT)
+    relative = adapter.consult(file_paths=["apps/api/src/services/orders.py"])[
+        "glob_matched_names"
+    ]
+    dotted_relative = adapter.consult(file_paths=["./apps/api/src/services/orders.py"])[
+        "glob_matched_names"
+    ]
+    absolute = adapter.consult(file_paths=["/repo/apps/api/src/services/orders.py"])[
+        "glob_matched_names"
+    ]
+    assert relative == dotted_relative == absolute
+    assert {"fastapi", "backend-patterns", "backend-security"}.issubset(relative)
